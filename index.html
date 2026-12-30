@@ -1,0 +1,3235 @@
+
+
+
+
+Kumar Ghimire
+Pro
+
+पाँचगट्टी (Gatti) - पूर्ण मौलिक नेपाली वेब गेम
+
+
+
+Code
+
+Preview
+
+Export
+
+
+
+<!DOCTYPE html>
+<html lang="ne">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>पाँचगट्टी (गट्टी) - परम्परागत नेपाली खेल</title>
+    <meta name="description" content="नेपालका गाउँघर र चौतारीमा खेलिने मौलिक पाँचगट्टी (गट्टी) खेल अनलाइन खेल्नुहोस् - एक-एके देखि ऋणसम्मका ९ वटै चरण र वास्तविक हात एनिमेसनसहित।">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700;800&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans Devanagari', 'Poppins', sans-serif;
+            background-color: #241710;
+            color: #fdf6e3;
+            overflow-x: hidden;
+            touch-action: manipulation;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+​
+        /* गाउँघरको आँगन / माटोको चौतारी बनावट */
+        .courtyard-bg {
+            background: radial-gradient(circle at center, #d9b382 0%, #b88b58 55%, #8c6239 100%);
+            box-shadow: inset 0 0 60px rgba(44, 26, 12, 0.75);
+            position: relative;
+        }
+​
+        .courtyard-texture {
+            background-image: radial-gradient(rgba(62, 39, 35, 0.12) 1px, transparent 0),
+                              radial-gradient(rgba(255, 248, 220, 0.15) 1px, transparent 0);
+            background-size: 24px 24px;
+            background-position: 0 0, 12px 12px;
+        }
+​
+        /* आकर्षक खेल बटनहरू */
+        .game-btn {
+            transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 0 #4a2511, 0 6px 12px rgba(0, 0, 0, 0.35);
+        }
+        .game-btn:active:not(:disabled) {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #4a2511, 0 2px 4px rgba(0, 0, 0, 0.35);
+        }
+        .game-btn:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+            transform: none;
+        }
+​
+        /* कस्टम स्क्रोलबार */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #3d281c;
+            border-radius: 8px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #a67c52;
+            border-radius: 8px;
+        }
+​
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.7); }
+            50% { box-shadow: 0 0 0 10px rgba(251, 191, 36, 0); }
+        }
+        .animate-pulse-glow {
+            animation: pulseGlow 1.6s infinite;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between bg-[#241710]">
+​
+    <!-- माथिल्लो हेडर र अङ्क तालिका (HUD) -->
+    <header class="w-full max-w-4xl mx-auto px-3 pt-3 pb-2">
+        <div class="bg-[#3b2518] border-2 border-[#7c5334] rounded-2xl p-3 shadow-xl flex flex-wrap items-center justify-between gap-2">
+            <!-- शीर्षक -->
+            <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-full bg-gradient-to-br from-amber-400 to-amber-700 flex items-center justify-center shadow-inner border border-amber-200 text-xl font-bold text-[#241710]">
+                    🪨
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-extrabold text-amber-300 leading-tight tracking-wide">
+                        पाँचगट्टी <span class="text-xs sm:text-sm font-normal text-amber-100/80">(गट्टी खेल)</span>
+                    </h1>
+                    <p class="text-[11px] text-amber-200/75">मौलिक नेपाली चौतारी खेल</p>
+                </div>
+            </div>
+​
+            <!-- अङ्क, ऋण र पालो विवरण -->
+            <div class="flex items-center gap-2 sm:gap-3 text-center">
+                <div class="bg-[#291910] border border-[#613f26] px-2.5 py-1.5 rounded-xl">
+                    <div class="text-[10px] text-amber-200/70 uppercase">खेलाडी पालो</div>
+                    <div id="hud-player" class="text-xs sm:text-sm font-bold text-amber-300">खेलाडी १</div>
+                </div>
+                <div class="bg-[#291910] border border-[#613f26] px-2.5 py-1.5 rounded-xl">
+                    <div class="text-[10px] text-amber-200/70 uppercase">चरण (Stage)</div>
+                    <div id="hud-stage" class="text-xs sm:text-sm font-bold text-amber-400">१ / ९</div>
+                </div>
+                <div class="bg-[#291910] border border-[#613f26] px-2.5 py-1.5 rounded-xl">
+                    <div class="text-[10px] text-rose-200/70 uppercase">जम्मा ऋण</div>
+                    <div id="hud-debt" class="text-xs sm:text-sm font-bold text-rose-400">०</div>
+                </div>
+                <div class="bg-[#291910] border border-[#613f26] px-2.5 py-1.5 rounded-xl">
+                    <div class="text-[10px] text-emerald-200/70 uppercase">चक्र (Round)</div>
+                    <div id="hud-round" class="text-xs sm:text-sm font-bold text-emerald-300">चक्र १</div>
+                </div>
+            </div>
+​
+            <!-- नियन्त्रण बटनहरू -->
+            <div class="flex items-center gap-1.5">
+                <select id="player-count-select" onchange="changeGameMode(this.value)" title="खेल मोड" class="bg-[#4f3322] text-amber-200 text-xs font-bold rounded-xl px-2.5 py-2 border border-[#855a3c] focus:outline-none">
+                    <option value="ai" selected>🤖 कम्प्युटरसँग (१ विरुद्ध AI)</option>
+                    <option value="2">👥 २ खेलाडी</option>
+                    <option value="3">👥 ३ खेलाडी</option>
+                </select>
+                <button id="btn-sound" onclick="toggleSound()" title="आवाज अन/अफ" class="p-2 rounded-xl bg-[#4f3322] hover:bg-[#63412c] border border-[#855a3c] text-amber-200 text-sm font-semibold transition">
+                    🔊
+                </button>
+                <button onclick="openRulesModal()" class="px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs sm:text-sm shadow border border-amber-300/40 transition flex items-center gap-1">
+                    📜 <span>नियम</span>
+                </button>
+            </div>
+        </div>
+​
+        <!-- खेलाडीहरूको अवस्था र ऋण तालिका -->
+        <div id="players-strip" class="mt-2 grid grid-cols-2 gap-2 text-xs"></div>
+​
+        <!-- ९ चरणको प्रगति पट्टी -->
+        <div class="mt-2 bg-[#332014] border border-[#5e3d25] rounded-xl p-1.5 overflow-x-auto">
+            <div id="stage-pills" class="flex items-center justify-between min-w-[600px] gap-1 text-[11px] font-semibold"></div>
+        </div>
+    </header>
+​
+    <!-- मुख्य खेल मैदान (आँगन / चौतारी) -->
+    <main class="flex-1 w-full max-w-4xl mx-auto px-3 py-1 flex flex-col justify-center">
+        <!-- वर्तमान चरणको निर्देशन बक्स -->
+        <div class="bg-[#3b2518]/95 border border-[#7c5334] rounded-2xl p-3 mb-2.5 shadow-md flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
+            <div>
+                <div class="flex items-center gap-2">
+                    <span id="stage-badge" class="px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-300 text-xs font-bold">
+                        चरण १: एक-एके
+                    </span>
+                    <span id="stage-subtitle" class="text-xs text-amber-100/70">(Ek-Eke)</span>
+                </div>
+                <p id="stage-instruction" class="text-xs sm:text-sm text-amber-50 mt-1 leading-relaxed">
+                    ५ गट्टी छरिएका छन्। <b>'गट्टी फाल्नुहोस्'</b> थिच्नुहोस् र माथिको ढुङ्गा खस्नुअघि भुइँको <b>१ वटा गट्टी</b> माथि ट्याप गर्नुहोस्।
+                </p>
+            </div>
+            <div id="substep-indicator" class="shrink-0 bg-[#26170e] border border-[#613f26] px-3 py-1.5 rounded-xl text-xs font-bold text-amber-300">
+                बाँकी टिपाइ: ४ / ४
+            </div>
+        </div>
+​
+        <!-- खेल क्यानभास कन्टेनर -->
+        <div class="relative w-full h-[340px] sm:h-[400px] rounded-3xl overflow-hidden border-4 border-[#5e3c24] shadow-2xl courtyard-bg courtyard-texture">
+            <canvas id="gattiCanvas" class="w-full h-full block cursor-pointer"></canvas>
+​
+            <!-- खेल सन्देश पपअप -->
+            <div id="feedback-banner" class="pointer-events-none absolute top-4 left-1/2 -translate-x-1/2 px-5 py-2 rounded-full font-bold text-sm sm:text-base shadow-lg opacity-0 transition-opacity duration-200 z-20 whitespace-nowrap">
+                सन्देश
+            </div>
+​
+            <!-- ओभरले कार्ड -->
+            <div id="overlay-screen" class="hidden absolute inset-0 bg-[#1f130c]/85 backdrop-blur-sm flex flex-col items-center justify-center p-5 text-center z-30">
+                <div id="overlay-icon" class="text-5xl mb-2">🎉</div>
+                <h2 id="overlay-title" class="text-2xl sm:text-3xl font-extrabold text-amber-300 mb-2">बधाई छ!</h2>
+                <p id="overlay-desc" class="text-sm sm:text-base text-amber-100/90 max-w-md mb-4 leading-relaxed"></p>
+                <div id="overlay-stats" class="hidden w-full max-w-sm mb-5 space-y-2"></div>
+                <div class="flex flex-wrap justify-center gap-3">
+                    <button id="overlay-primary-btn" onclick="handleOverlayAction()" class="game-btn px-6 py-3 rounded-2xl bg-gradient-to-b from-amber-500 to-amber-700 text-white font-bold text-base border border-amber-300/50">
+                        फेरि खेल्नुहोस्
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+​
+    <!-- तल्लो नियन्त्रण प्यानल -->
+    <footer class="w-full max-w-4xl mx-auto px-3 pt-2 pb-4 space-y-4">
+        <div class="bg-[#3b2518] border-2 border-[#7c5334] rounded-2xl p-3 shadow-xl flex flex-wrap items-center justify-center gap-3">
+            <!-- मुख्य कार्य बटन -->
+            <button id="btn-primary-action" onclick="triggerPrimaryAction()" class="game-btn animate-pulse-glow px-6 py-3 rounded-2xl bg-gradient-to-b from-emerald-500 to-emerald-700 hover:from-emerald-400 hover:to-emerald-600 text-white font-extrabold text-sm sm:text-base border border-emerald-300/50 flex items-center gap-2">
+                <span>🖐️</span> <span id="primary-btn-text">गट्टी फाल्नुहोस् (Toss)</span>
+            </button>
+​
+            <!-- विशेष चरण बटन -->
+            <button id="btn-secondary-action" onclick="triggerSecondaryAction()" class="hidden game-btn px-5 py-3 rounded-2xl bg-gradient-to-b from-amber-500 to-amber-700 hover:from-amber-400 hover:to-amber-600 text-white font-extrabold text-sm sm:text-base border border-amber-300/50 flex items-center gap-2">
+                <span id="secondary-btn-icon">🖕</span> <span id="secondary-btn-text">माझी औँलाले भुइँ छुनुहोस्!</span>
+            </button>
+​
+            <!-- चरण छनोट ड्रपडाउन -->
+            <div class="flex items-center gap-1.5 bg-[#291910] border border-[#613f26] px-3 py-2 rounded-xl">
+                <label for="stage-select" class="text-xs text-amber-200/80 font-semibold">चरण छान्नुहोस्:</label>
+                <select id="stage-select" onchange="jumpToStage(parseInt(this.value))" class="bg-[#3b2518] text-amber-200 text-xs sm:text-sm font-bold rounded-lg px-2 py-1 border border-[#7c5334] focus:outline-none">
+                    <option value="1">१. एक-एके</option>
+                    <option value="2">२. दुई-दुई</option>
+                    <option value="3">३. तिन-एके</option>
+                    <option value="4">४. चारै (झ्याप्पै)</option>
+                    <option value="5">५. नुन चटाई (भुइँ छुने)</option>
+                    <option value="6">६. कैँचे</option>
+                    <option value="7">७. छिमर्के</option>
+                    <option value="8">८. घोडे (पुल छिराउने)</option>
+                    <option value="9">९. ऋण (अन्तिम चरण)</option>
+                </select>
+            </div>
+​
+            <!-- रिसेट बटन -->
+            <button onclick="resetFullGame()" class="px-4 py-2.5 rounded-xl bg-[#4f3322] hover:bg-[#63412c] border border-[#855a3c] text-amber-200 text-xs sm:text-sm font-bold transition">
+                🔄 नयाँ खेल
+            </button>
+        </div>
+​
+        <!-- वेबसाइट/AdSense मैत्री मौलिक जानकारी खण्ड -->
+        <section class="bg-[#2d1c12] border border-[#5e3d25] rounded-2xl p-4 text-xs sm:text-sm text-amber-100/85 leading-relaxed">
+            <h2 class="text-amber-300 font-bold text-sm sm:text-base mb-1.5">नेपाली परम्परागत पाँचगट्टी (गट्टी) खेलको बारेमा</h2>
+            <p>
+                पाँचगट्टी (गट्टी) नेपालका गाउँघर, चौतारी र आँगनमा खेलिने एक अत्यन्तै लोकप्रिय परम्परागत खेल हो। ५ वटा चिल्ला ढुङ्गाले खेलिने यो खेलले एकाग्रता, धैर्यता र हात-आँखाको सन्तुलन (Hand-eye coordination) बढाउँछ। यस अनलाइन संस्करणमा १. एक-एके, २. दुई-दुई, ३. तिन-एके, ४. चारै, ५. नुन चटाई, ६. कैँचे, ७. छिमर्के, ८. घोडे (पुल छिराउने) र ९. ऋण गरी सबै ९ वटै वास्तविक चरणहरू समेटिएका छन्।
+            </p>
+        </section>
+    </footer>
+​
+    <!-- नियम पुस्तिका मोडल -->
+    <div id="rules-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-3">
+        <div class="bg-[#332014] border-2 border-[#8c5e3c] rounded-3xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="p-4 bg-[#26170e] border-b border-[#613f26] flex items-center justify-between">
+                <h2 class="text-lg sm:text-xl font-extrabold text-amber-300 flex items-center gap-2">
+                    📜 गट्टी (पाँचगट्टी) खेलको मौलिक नियमावली
+                </h2>
+                <button onclick="closeRulesModal()" class="w-8 h-8 rounded-full bg-[#4f3322] hover:bg-rose-700 text-amber-100 font-bold flex items-center justify-center transition">
+                    ✕
+                </button>
+            </div>
+            <div class="p-4 overflow-y-auto space-y-3 text-xs sm:text-sm text-amber-50/90 leading-relaxed">
+                <p class="bg-[#291910] p-3 rounded-xl border border-[#5e3d25] text-amber-200">
+                    <b>आधारभूत नियम:</b> ५ वटा चिल्ला गट्टी (ढुङ्गा) प्रयोग गरी १ देखि ९ चरणसम्म क्रमैसँग पार गर्नुपर्छ। माथि फालेको गट्टी भुइँमा खसेमा तुरुन्तै आउट भई अर्को खेलाडीको पालो आउँछ।
+                </p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div class="bg-[#3d2719] p-3 rounded-xl border border-[#6e482c]">
+                        <div class="font-bold text-amber-300">१. एक-एके (Ek-Eke)</div>
+                        <p class="text-xs mt-1">एउटा गट्टी माथि फालेर भुइँबाट १-१ वटा गट्टी टिप्दै माथिको गट्टी समात्ने (४ पटकमा)।</p>
+                    </div>
+                    <div class="bg-[#3d2719] p-3 rounded-xl border border-[#6e482c]">
+                        <div class="font-bold text-amber-300">२. दुई-दुई (Dui-Dui)</div>
+                        <p class="text-xs mt-1">एउटा गट्टी माथि फालेर भुइँबाट २-२ वटा गट्टी एकैपटक सोहोरेर टिप्दै समात्ने।</p>
+                    </div>
+                    <div class="bg-[#3d2719] p-3 rounded-xl border border-[#6e482c]">
+                        <div class="font-bold text-amber-300">३. तिन-एके (Tin-Eke)</div>
+                        <p class="text-xs mt-1">पहिले एकैपटक ३ वटा गट्टी सोहोरेर टिप्ने र अर्को पटकमा बाँकी १ गट्टी टिप्ने।</p>
+                    </div>
+                    <div class="bg-[#3d2719] p-3 rounded-xl border border-[#6e482c]">
+                        <div class="font-bold text-amber-300">४. चारै / झ्याप्पै (Charai)</div>
+                        <p class="text-xs mt-1">पाँचौँ गट्टी माथि फालेर भुइँका चारवटै गट्टी एकैमुठीमा सोहोरेर समात्ने।</p>
+                    </div>
+                    <div class="bg-[#3d2719] p-3 rounded-xl border border-[#6e482c]">
+                        <div class="font-bold text-amber-300">५. नुन चटाई (भुइँ छुने)</div>
+                        <p class="text-xs mt-1">पाँचवटै गट्टी हत्केलामा लिई एउटा माथि फालेर <b>माझी औँलाले भुइँ छुने</b> र माथि फालेको गट्टी समात्ने।</p>
+                    </div>
+                    <div class="bg-[#3d2719] p-3 rounded-xl border border-[#6e482c]">
+                        <div class="font-bold text-amber-300">६. कैँचे (Kaiche)</div>
+                        <p class="text-xs mt-1">५ गट्टी माथि फाली हातको ढाड/औँलामाथि थाप्ने, अडिएको मध्ये <b>१ गट्टीलाई दुई औँलाले च्याप्ने</b> र हत्केला माथि पारेर उफाली समात्ने।</p>
+                    </div>
+                    <div class="bg-[#3d2719] p-3 rounded-xl border border-[#6e482c]">
+                        <div class="font-bold text-amber-300">७. छिमर्के (Chhimarke)</div>
+                        <p class="text-xs mt-1">५ गट्टी माथि फालेर हत्केलाको उल्टो <b>ढाडमा अड्याउने</b> र पुनः आकाशमा उफाली हत्केला <b>घोप्टो पारेर</b> नखसाई पकड्ने।</p>
+                    </div>
+                    <div class="bg-[#3d2719] p-3 rounded-xl border border-[#6e482c]">
+                        <div class="font-bold text-amber-300">८. घोडे (पुल छिराउने)</div>
+                        <p class="text-xs mt-1">औँलाको पुल (ढोका) बनाई 'आमा' गट्टी माथि फाल्दै ४ 'बच्चा' गट्टी पुलमुनिबाट छिराउने र अन्त्यमा आमा पनि तान्ने।</p>
+                    </div>
+                    <div class="bg-[#3d2719] p-3 rounded-xl border border-[#6e482c] sm:col-span-2">
+                        <div class="font-bold text-amber-300">९. ऋण र निरन्तर चक्र (Loop Rule)</div>
+                        <p class="text-xs mt-1">चरण १ देखि ८ सम्म कुनै अङ्क हुँदैन। अन्तिम चरण 'ऋण' मा ५ गट्टी माथि फाली <b>हातको ढाडमा थाप्नुपर्छ</b>। यदि ढाडमा <b>३ वा सोभन्दा कम गट्टी अडियो भने तुरुन्तै आउट!</b> ४ वा ५ गट्टी अडियो भने मात्र पुनः माथि फालेर हत्केलामा (४ वा ५ वटै) समात्नुपर्छ—अनि मात्र त्यति ऋण जोडिन्छ र पुनः चरण १ बाट खेल दोहोरिन्छ!</p>
+                    </div>
+                </div>
+            </div>
+            <div class="p-3 bg-[#26170e] border-t border-[#613f26] text-right">
+                <button onclick="closeRulesModal()" class="game-btn px-5 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold text-sm">
+                    बुझेँ, खेलौँ!
+                </button>
+            </div>
+        </div>
+    </div>
+​
+    <script>
+        /**
+         * पाँचगट्टी (गट्टी) - नेपाली परम्परागत खेल इन्जिन
+         * एकल फाइल (Single-file) HTML5 संस्करण
+         */
+​
+        const nepaliDigits = ['०', '१', '२', '३', '४', '५', '६', '७', '८', '९'];
+        function toNepaliNum(num) {
+            return String(num).split('').map(c => (c >= '0' && c <= '9') ? nepaliDigits[parseInt(c)] : c).join('');
+        }
+​
+        // वेब अडियो API ध्वनि प्रणाली
+        let soundEnabled = true;
+        let audioCtx = null;
+​
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (AudioContext) audioCtx = new AudioContext();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+​
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('btn-sound').textContent = soundEnabled ? '🔊' : '🔇';
+        }
+​
+        function playSound(type) {
+            if (!soundEnabled) return;
+            initAudio();
+            if (!audioCtx) return;
+​
+            const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+​
+            if (type === 'toss') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(220, now);
+                osc.frequency.exponentialRampToValueAtTime(520, now + 0.18);
+                gain.gain.setValueAtTime(0.15, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.18);
+                osc.start(now);
+                osc.stop(now + 0.18);
+            } else if (type === 'clack') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(950, now);
+                osc.frequency.exponentialRampToValueAtTime(280, now + 0.07);
+                gain.gain.setValueAtTime(0.28, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.07);
+                osc.start(now);
+                osc.stop(now + 0.07);
+            } else if (type === 'ground') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(140, now);
+                osc.frequency.exponentialRampToValueAtTime(65, now + 0.12);
+                gain.gain.setValueAtTime(0.35, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.12);
+                osc.start(now);
+                osc.stop(now + 0.12);
+            } else if (type === 'success') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(523.25, now);
+                osc.frequency.setValueAtTime(659.25, now + 0.09);
+                osc.frequency.setValueAtTime(783.99, now + 0.18);
+                gain.gain.setValueAtTime(0.2, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+                osc.start(now);
+                osc.stop(now + 0.35);
+            } else if (type === 'fail') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(190, now);
+                osc.frequency.linearRampToValueAtTime(110, now + 0.28);
+                gain.gain.setValueAtTime(0.2, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.28);
+                osc.start(now);
+                osc.stop(now + 0.28);
+            }
+        }
+​
+        // ९ वटै मौलिक चरणहरू
+        const STAGES = [
+            {
+                id: 1, name: 'एक-एके', roman: 'Ek-Eke', short: '१. एक-एके',
+                instruction: "‘गट्टी फाल्नुहोस्’ थिच्नुहोस् र माथिको ढुङ्गा खस्नुअघि भुइँको <b>१ वटा गट्टी</b> माथि ट्याप गर्नुहोस् (कुल ४ पटक)।"
+            },
+            {
+                id: 2, name: 'दुई-दुई', roman: 'Dui-Dui', short: '२. दुई-दुई',
+                instruction: "गट्टी फालेपछि हावामै हुँदा भुइँको गट्टीमा ट्याप गर्नुहोस्—हातले हत्केला खुम्च्याएर <b>२ वटै गट्टी एकैचोटि सोहोरेर</b> टिप्नेछ!"
+            },
+            {
+                id: 3, name: 'तिन-एके', roman: 'Tin-Eke', short: '३. तिन-एके',
+                instruction: "पहिले गट्टी फालेर ट्याप गर्दा हातले <b>३ वटै गट्टी एकैचोटि सोहोरेर</b> टिप्छ, र अर्को फालाइमा बाँकी <b>१ गट्टी</b> टिप्नुहोस्!"
+            },
+            {
+                id: 4, name: 'चारै (झ्याप्पै)', roman: 'Charai', short: '४. चारै',
+                instruction: "पाँचौँ गट्टी माथि फालेर ट्याप गर्नुहोस्—हातले हत्केला खुम्च्याएर <b>चारवटै गट्टी एकैचोटि सोहोर्नेछ</b>!"
+            },
+            {
+                id: 5, name: 'नुन चटाई', roman: 'Nun Chatai', short: '५. नुन चटाई',
+                instruction: "पाँचवटै गट्टी हत्केलामा लिई एउटा माथि फाल्नुहोस्, त्यसपछि <b>माझी औँलाले भुइँ छुनुहोस्</b> र माथि फालेको गट्टी समात्नुहोस्!"
+            },
+            {
+                id: 6, name: 'कैँचे', roman: 'Kaiche', short: '६. कैँचे',
+                instruction: "सबै ५ गट्टी हत्केलामा लिई माथि फाल्नुहोस्, हातको <b>ढाड/औँलामाथि थाप्नुहोस्</b>, अडिएको मध्ये <b>१ गट्टी दुई औँलाले च्याप्नुहोस्</b> र हत्केला माथि पारेर उफाली समात्नुहोस्!"
+            },
+            {
+                id: 7, name: 'छिमर्के', roman: 'Chhimarke', short: '७. छिमर्के',
+                instruction: "पहिले <b>‘ढाडमा अड्याउनुहोस्’</b> थिची ढुङ्गा अड्याउनुहोस्, त्यसपछि पुनः उफालेर हरियो क्षेत्रमा <b>‘घोप्टो पकड्नुहोस्’</b>!"
+            },
+            {
+                id: 8, name: 'घोडे (पुल छिराउने)', roman: 'Ghode', short: '८. घोडे',
+                instruction: "‘आमा’ गट्टी माथि फाल्दै ४ वटै ‘बच्चा’ गट्टी ट्याप गरी <b>औँलाको पुलमुनिबाट</b> छिराउनुहोस्, अन्त्यमा आमा तान्नुहोस्!"
+            },
+            {
+                id: 9, name: 'ऋण (अन्तिम चरण)', roman: 'Rin', short: '९. ऋण',
+                instruction: "५ गट्टी माथि फालेर <b>हातको ढाडमा थाप्नुहोस्</b>। <b>३ वा सोभन्दा कम अडियो भने आउट!</b> ४ वा ५ अडियो भने मात्र पुनः उफाली हत्केलामा समात्नुहोस्—अनि मात्र ऋण जोडिन्छ!"
+            }
+        ];
+​
+        function createPlayersForMode(mode) {
+            if (mode === 'ai') {
+                return [
+                    { id: 0, name: 'तपाईं (खेलाडी १)', isAI: false, stage: 1, rin: 0, rounds: 1 },
+                    { id: 1, name: 'कम्प्युटर (AI)', isAI: true, stage: 1, rin: 0, rounds: 1 }
+                ];
+            }
+            const count = parseInt(mode) || 2;
+            const names = ['खेलाडी १', 'खेलाडी २', 'खेलाडी ३'];
+            return Array.from({ length: count }, (_, idx) => ({
+                id: idx,
+                name: names[idx],
+                isAI: false,
+                stage: 1,
+                rin: 0,
+                rounds: 1
+            }));
+        }
+​
+        const state = {
+            gameMode: 'ai',
+            players: createPlayersForMode('ai'),
+            currentPlayerIdx: 0,
+            stage: 1,
+            debt: 0,
+            subStep: 0,
+            isAirborne: false,
+            airProgress: 0,
+            airDuration: 2600,
+            pickedThisToss: 0,
+            targetPickThisToss: 1,
+            groundTouchedThisToss: false,
+            kaichePhase: 'ready',
+            chhimarkePhase: 'ready',
+            rinPhase: 'ready',
+            balancedCount: 0,
+            pebbles: [],
+            particles: [],
+            hand: {
+                x: 300,
+                y: 260,
+                targetX: 300,
+                targetY: 260,
+                pose: 'open',
+                actionState: 'idle',
+                poseTimer: 0,
+                grabFlash: 0,
+                caughtVisualTimer: 0,
+                holdingCount: 1,
+                userHovering: false
+            },
+            leftHand: { pulse: 0 },
+            aiTimer: 0,
+            aiStepDone: false,
+            lastTimestamp: 0,
+            overlayAction: 'restart'
+        };
+​
+        const pebblePalettes = [
+            { light: '#f5f5f4', mid: '#a8a29e', dark: '#57534e', vein: 'rgba(255,255,255,0.35)' },
+            { light: '#fed7aa', mid: '#c28558', dark: '#7c4a27', vein: 'rgba(255,237,213,0.35)' },
+            { light: '#cbd5e1', mid: '#64748b', dark: '#334155', vein: 'rgba(241,245,249,0.3)' },
+            { light: '#fde68a', mid: '#b48a3e', dark: '#6b4e16', vein: 'rgba(254,243,199,0.35)' },
+            { light: '#fecdd3', mid: '#be6a78', dark: '#6e2c38', vein: 'rgba(255,228,230,0.35)' }
+        ];
+​
+        const canvas = document.getElementById('gattiCanvas');
+        const ctx = canvas.getContext('2d');
+​
+        function resizeCanvas() {
+            const rect = canvas.parentElement.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            if (state.pebbles.length > 0) {
+                scatterPebbles(false);
+            }
+        }
+        window.addEventListener('resize', resizeCanvas);
+​
+        function renderStagePills() {
+            const container = document.getElementById('stage-pills');
+            container.innerHTML = STAGES.map(st => {
+                const isActive = st.id === state.stage;
+                const isDone = st.id < state.stage;
+                let cls = 'px-2.5 py-1 rounded-lg transition cursor-pointer whitespace-nowrap ';
+                if (isActive) {
+                    cls += 'bg-amber-500 text-[#241710] font-extrabold shadow';
+                } else if (isDone) {
+                    cls += 'bg-emerald-800/70 text-emerald-200 border border-emerald-500/40';
+                } else {
+                    cls += 'bg-[#26170e] text-amber-200/60 hover:text-amber-200';
+                }
+                return `<button onclick="jumpToStage(${st.id})" class="${cls}">${st.short}</button>`;
+            }).join('');
+            document.getElementById('stage-select').value = state.stage;
+        }
+​
+        let feedbackTimeout = null;
+        function showFeedback(text, type = 'info') {
+            const banner = document.getElementById('feedback-banner');
+            banner.textContent = text;
+            banner.className = 'pointer-events-none absolute top-4 left-1/2 -translate-x-1/2 px-5 py-2 rounded-full font-bold text-xs sm:text-sm shadow-xl transition-opacity duration-200 z-20 whitespace-nowrap ';
+            if (type === 'success') {
+                banner.className += 'bg-emerald-600 text-white border border-emerald-300';
+            } else if (type === 'fail') {
+                banner.className += 'bg-rose-600 text-white border border-rose-300';
+            } else {
+                banner.className += 'bg-amber-500 text-[#241710] border border-amber-200';
+            }
+            banner.style.opacity = '1';
+            clearTimeout(feedbackTimeout);
+            feedbackTimeout = setTimeout(() => {
+                banner.style.opacity = '0';
+            }, 1900);
+        }
+​
+        function spawnParticles(x, y, color = '#fbbf24', count = 14) {
+            for (let i = 0; i < count; i++) {
+                const angle = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+                const speed = 1.5 + Math.random() * 3.5;
+                state.particles.push({
+                    x, y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed - 1,
+                    life: 1.0,
+                    color,
+                    size: 3 + Math.random() * 4
+                });
+            }
+        }
+​
+        function setHandPose(pose, duration = 450) {
+            state.hand.pose = pose;
+            state.hand.poseTimer = duration;
+            if (['grab', 'cupped_grab', 'slap', 'middle_finger_touch', 'scissor', 'scissor_pinch', 'ghopte_grab', 'flick', 'catching'].includes(pose)) {
+                state.hand.grabFlash = 1.0;
+            }
+        }
+​
+        function triggerHandFeedback(x, y, pose = 'grab') {
+            state.hand.targetX = x;
+            state.hand.targetY = y;
+            setHandPose(pose, 420);
+        }
+​
+        function changeGameMode(mode) {
+            state.gameMode = mode;
+            resetFullGame();
+        }
+​
+        function switchToNextPlayer(reasonText = null) {
+            const nextIdx = (state.currentPlayerIdx + 1) % state.players.length;
+            state.currentPlayerIdx = nextIdx;
+            const nextPlayer = state.players[nextIdx];
+            state.debt = nextPlayer.rin;
+            state.aiTimer = 850;
+            state.aiStepDone = false;
+​
+            if (reasonText) {
+                showFeedback(`${reasonText} अब ${nextPlayer.name} को पालो (चरण ${toNepaliNum(nextPlayer.stage)})!`, 'info');
+            } else {
+                showFeedback(`🔄 अब ${nextPlayer.name} को पालो!`, 'info');
+            }
+            setupStage(nextPlayer.stage);
+        }
+​
+        function setupStage(stageNum) {
+            state.stage = stageNum;
+            const curPlayer = state.players[state.currentPlayerIdx];
+            if (curPlayer) curPlayer.stage = stageNum;
+​
+            state.subStep = 0;
+            state.isAirborne = false;
+            state.airProgress = 0;
+            state.pickedThisToss = 0;
+            state.groundTouchedThisToss = false;
+            state.kaichePhase = 'ready';
+            state.chhimarkePhase = 'ready';
+            state.rinPhase = 'ready';
+            state.balancedCount = 0;
+            state.aiStepDone = false;
+            if (curPlayer && curPlayer.isAI) {
+                state.aiTimer = 750;
+            }
+​
+            const rect = canvas.parentElement.getBoundingClientRect();
+            state.hand.targetX = (rect.width || 600) * 0.5;
+            state.hand.targetY = (rect.height || 360) * 0.65;
+            state.hand.pose = 'open';
+            state.hand.actionState = 'idle';
+            state.hand.holdingCount = [5, 6, 7, 9].includes(stageNum) ? 5 : 1;
+​
+            scatterPebbles(true);
+            updateStageRequirements();
+            updateUI();
+        }
+​
+        function scatterPebbles(resetPositions = true) {
+            const rect = canvas.parentElement.getBoundingClientRect();
+            const w = rect.width || 600;
+            const h = rect.height || 360;
+​
+            if (!resetPositions && state.pebbles.length > 0) return;
+​
+            const handStartX = w * 0.5;
+            const handStartY = h * 0.58;
+​
+            state.pebbles = [];
+            const groundCount = [5, 6, 7, 9].includes(state.stage) ? 0 : 4;
+​
+            if (groundCount > 0) {
+                state.hand.targetX = handStartX;
+                state.hand.targetY = handStartY;
+                setHandPose('scatter', 520);
+                playSound('clack');
+            }
+​
+            const placed = [];
+            for (let i = 0; i < groundCount; i++) {
+                let px, py, attempts = 0;
+                const minX = state.stage === 8 ? w * 0.42 : w * 0.22;
+                const maxX = w * 0.78;
+                const minY = h * 0.42;
+                const maxY = h * 0.80;
+​
+                do {
+                    px = minX + Math.random() * (maxX - minX);
+                    py = minY + Math.random() * (maxY - minY);
+                    attempts++;
+                } while (
+                    attempts < 50 &&
+                    placed.some(p => Math.hypot(p.targetX - px, p.targetY - py) < 56)
+                );
+​
+                const pebble = {
+                    id: i,
+                    x: handStartX,
+                    y: handStartY,
+                    targetX: px,
+                    targetY: py,
+                    rx: 19 + Math.random() * 3,
+                    ry: 14 + Math.random() * 3,
+                    angle: Math.random() * Math.PI,
+                    palette: pebblePalettes[i],
+                    picked: false,
+                    passedBridge: false
+                };
+                placed.push(pebble);
+                state.pebbles.push(pebble);
+            }
+        }
+​
+        function updateStageRequirements() {
+            const s = state.stage;
+            const curPlayer = state.players[state.currentPlayerIdx];
+            const isAI = curPlayer && curPlayer.isAI;
+            const pBtn = document.getElementById('btn-primary-action');
+            const pText = document.getElementById('primary-btn-text');
+            const sBtn = document.getElementById('btn-secondary-action');
+            const sText = document.getElementById('secondary-btn-text');
+            const sIcon = document.getElementById('secondary-btn-icon');
+​
+            sBtn.classList.add('hidden');
+            pBtn.disabled = !!isAI;
+​
+            if (isAI) {
+                pText.textContent = `🤖 ${curPlayer.name} खेल्दै हुनुहुन्छ...`;
+                return;
+            }
+​
+            if (s === 1) {
+                state.targetPickThisToss = 1;
+                if (!state.isAirborne) pText.textContent = 'गट्टी फाल्नुहोस् (१-१ टिपाइ)';
+                else if (state.pickedThisToss >= 1) pText.textContent = '✊ माथिको गट्टी समात्नुहोस् (Catch)!';
+                else pText.textContent = 'भुइँको १ गट्टी ट्याप गर्नुहोस्!';
+            } else if (s === 2) {
+                state.targetPickThisToss = 2;
+                if (!state.isAirborne) pText.textContent = 'गट्टी फाल्नुहोस् (२-२ सोहोराइ)';
+                else if (state.pickedThisToss >= 2) pText.textContent = '✊ माथिको गट्टी समात्नुहोस् (Catch)!';
+                else pText.textContent = 'भुइँका २ गट्टी सोहोरेर टिप्नुहोस्!';
+            } else if (s === 3) {
+                state.targetPickThisToss = state.subStep === 0 ? 3 : 1;
+                if (!state.isAirborne) {
+                    pText.textContent = state.subStep === 0 ? 'गट्टी फाल्नुहोस् (पहिले ३ सोहोर्ने)' : 'गट्टी फाल्नुहोस् (बाँकी १)';
+                } else if (state.pickedThisToss >= state.targetPickThisToss) {
+                    pText.textContent = '✊ माथिको गट्टी समात्नुहोस् (Catch)!';
+                } else {
+                    pText.textContent = state.subStep === 0 ? 'भुइँका ३ गट्टी एकैचोटि सोहोर्नुहोस्!' : 'बाँकी १ गट्टी टिप्नुहोस्!';
+                }
+            } else if (s === 4) {
+                state.targetPickThisToss = 4;
+                if (!state.isAirborne) pText.textContent = 'गट्टी फाल्नुहोस् (झ्याप्पै ४ सोहोर्ने)';
+                else if (state.pickedThisToss >= 4) pText.textContent = '✊ माथिको गट्टी समात्नुहोस् (Catch)!';
+                else pText.textContent = 'चारवटै गट्टी एकैमुठीमा सोहोर्नुहोस्!';
+            } else if (s === 5) {
+                state.targetPickThisToss = 0;
+                if (!state.isAirborne) {
+                    pText.textContent = '🖐️ ५ गट्टी हत्केलामा लिई १ फाल्नुहोस्';
+                } else if (state.groundTouchedThisToss) {
+                    pText.textContent = '✊ माथिको गट्टी समात्नुहोस् (Catch)!';
+                } else {
+                    pText.textContent = '👇 पहिले माझी औँलाले भुइँ छुनुहोस्!';
+                    sBtn.classList.remove('hidden');
+                    sIcon.textContent = '🖕';
+                    sText.textContent = 'माझी औँलाले भुइँ छुनुहोस्!';
+                }
+            } else if (s === 6) {
+                state.targetPickThisToss = 0;
+                if (state.kaichePhase === 'ready') {
+                    pText.textContent = '🖐️ ५ गट्टी हत्केलाबाट माथि फाल्नुहोस्';
+                } else if (state.kaichePhase === 'back_air') {
+                    pText.textContent = '🤚 हातको ढाड/औँलामाथि थाप्नुहोस्!';
+                } else if (state.kaichePhase === 'back_balanced') {
+                    pText.textContent = '✌️ अडिएको १ गट्टी दुई औँलाले च्याप्नुहोस्!';
+                } else if (state.kaichePhase === 'pinched') {
+                    pText.textContent = '🖐️ हत्केला माथि पारेर च्यापेको गट्टी उफाल्नुहोस्!';
+                } else if (state.kaichePhase === 'final_toss') {
+                    pText.textContent = '✊ माथिको गट्टी झ्याप्प समात्नुहोस् (Catch)!';
+                }
+            } else if (s === 7) {
+                state.targetPickThisToss = 0;
+                if (state.chhimarkePhase === 'ready') {
+                    pText.textContent = '🖐️ ५ गट्टी माथि फाल्नुहोस् (छिमर्के)';
+                } else if (state.chhimarkePhase === 'back_air') {
+                    pText.textContent = '🤚 हातको ढाडमा अड्याउनुहोस्!';
+                } else if (state.chhimarkePhase === 'back_balanced') {
+                    pText.textContent = `🔄 ढाडका ${toNepaliNum(state.balancedCount)} गट्टी पुनः उफाल्नुहोस्!`;
+                } else if (state.chhimarkePhase === 'ghopte_air') {
+                    pText.textContent = '✊ हत्केला घोप्टो पारेर झ्याप्प पकड्नुहोस्!';
+                }
+            } else if (s === 8) {
+                state.targetPickThisToss = 1;
+                const allPassed = state.pebbles.every(p => p.passedBridge);
+                if (allPassed) {
+                    pText.textContent = '🐎 आमा गट्टी पनि पुलबाट तान्नुहोस्!';
+                } else if (!state.isAirborne) {
+                    pText.textContent = '🐎 आमा गट्टी माथि फाल्नुहोस्';
+                } else if (state.pickedThisToss >= 1) {
+                    pText.textContent = '✊ माथिको आमा गट्टी समात्नुहोस् (Catch)!';
+                } else {
+                    pText.textContent = 'बच्चा गट्टी ट्याप गरी पुल छिराउनुहोस्!';
+                }
+            } else if (s === 9) {
+                state.targetPickThisToss = 0;
+                if (state.rinPhase === 'ready') {
+                    pText.textContent = '🖐️ ५ गट्टी हत्केलाबाट माथि फाल्नुहोस्';
+                } else if (state.rinPhase === 'back_air') {
+                    pText.textContent = '🤚 हातको ढाडमा थाप्नुहोस् (४ वा ५ चाहिन्छ)!';
+                } else if (state.rinPhase === 'back_balanced') {
+                    pText.textContent = `🔄 ढाडका ${toNepaliNum(state.balancedCount)} गट्टी पुनः माथि फाल्नुहोस्!`;
+                } else if (state.rinPhase === 'catch_air') {
+                    pText.textContent = '🤲 हत्केलामा ४ वा ५ वटै गट्टी समात्नुहोस्!';
+                }
+            }
+        }
+​
+        function triggerPrimaryAction(fromAI = false) {
+            const curPlayer = state.players[state.currentPlayerIdx];
+            if (!fromAI && curPlayer && curPlayer.isAI) return;
+            initAudio();
+​
+            const s = state.stage;
+            const rect = canvas.parentElement.getBoundingClientRect();
+            const cx = rect.width * 0.5;
+​
+            if ([1, 2, 3, 4].includes(s)) {
+                if (!state.isAirborne) {
+                    startToss();
+                } else if (state.pickedThisToss >= state.targetPickThisToss) {
+                    finishSingleTossSuccess();
+                } else {
+                    showFeedback(`पहिले भुइँका ${toNepaliNum(state.targetPickThisToss)} गट्टी ट्याप गरी टिप्नुहोस्!`, 'info');
+                }
+                return;
+            }
+​
+            if (s === 5) {
+                if (!state.isAirborne) {
+                    startToss();
+                } else if (state.groundTouchedThisToss) {
+                    finishSingleTossSuccess();
+                } else {
+                    triggerSecondaryAction(fromAI);
+                }
+                return;
+            }
+​
+            if (s === 6) {
+                if (state.kaichePhase === 'ready') {
+                    state.kaichePhase = 'back_air';
+                    startToss(2700);
+                } else if (state.kaichePhase === 'back_air') {
+                    state.isAirborne = false;
+                    const accuracy = 1 - Math.min(1, Math.abs(state.airProgress - 0.58) * 1.9);
+                    const caught = Math.max(1, Math.min(5, Math.round(accuracy * 5)));
+                    state.balancedCount = caught;
+                    state.kaichePhase = 'back_balanced';
+                    state.hand.targetX = cx;
+                    state.hand.targetY = rect.height * 0.62;
+                    setHandPose('back', 99999);
+                    playSound('clack');
+                    spawnParticles(cx, rect.height * 0.60, '#fbbf24', 16);
+                    showFeedback(`🤚 ढाड/औँलामाथि ${toNepaliNum(caught)} गट्टी अडियो! अब १ गट्टी दुई औँलाले च्याप्नुहोस्!`, 'success');
+                    updateStageRequirements();
+                    updateUI();
+                } else if (state.kaichePhase === 'back_balanced') {
+                    state.kaichePhase = 'pinched';
+                    setHandPose('scissor_pinch', 99999);
+                    playSound('clack');
+                    spawnParticles(cx, rect.height * 0.45, '#fbbf24', 14);
+                    showFeedback('✌️ कैँचीले १ गट्टी च्यापियो! अब हत्केला माथि पारेर उफाल्नुहोस्!', 'success');
+                    updateStageRequirements();
+                } else if (state.kaichePhase === 'pinched') {
+                    state.kaichePhase = 'final_toss';
+                    state.hand.pose = 'open';
+                    state.hand.poseTimer = 0;
+                    startToss(2500);
+                } else if (state.kaichePhase === 'final_toss') {
+                    state.isAirborne = false;
+                    if (state.airProgress >= 0.32 && state.airProgress <= 0.90) {
+                        state.kaichePhase = 'ready';
+                        setHandPose('catching', 480);
+                        playSound('success');
+                        spawnParticles(cx, rect.height * 0.46, '#34d399', 22);
+                        showFeedback('🎉 चरण ६ (कैँचे) पूरा भयो! अब छिमर्के!', 'success');
+                        completeCurrentStage();
+                    } else {
+                        state.kaichePhase = 'ready';
+                        handleFoul('कैँचेको गट्टी समात्न सकिएन');
+                    }
+                }
+                return;
+            }
+​
+            if (s === 7) {
+                if (state.chhimarkePhase === 'ready') {
+                    state.chhimarkePhase = 'back_air';
+                    startToss(2700);
+                } else if (state.chhimarkePhase === 'back_air') {
+                    state.isAirborne = false;
+                    const accuracy = 1 - Math.min(1, Math.abs(state.airProgress - 0.58) * 1.9);
+                    const caught = Math.max(1, Math.min(5, Math.round(accuracy * 5)));
+                    state.balancedCount = caught;
+                    state.chhimarkePhase = 'back_balanced';
+                    state.hand.targetX = cx;
+                    state.hand.targetY = rect.height * 0.62;
+                    setHandPose('back', 99999);
+                    playSound('clack');
+                    spawnParticles(cx, rect.height * 0.60, '#fbbf24', 16);
+                    showFeedback(`🤚 ढाडमा ${toNepaliNum(caught)} गट्टी अडियो! अब पुनः उफालेर घोप्टो पकड्नुहोस्!`, 'success');
+                    updateStageRequirements();
+                    updateUI();
+                } else if (state.chhimarkePhase === 'back_balanced') {
+                    state.chhimarkePhase = 'ghopte_air';
+                    state.hand.pose = 'open';
+                    state.hand.poseTimer = 0;
+                    startToss(2500);
+                } else if (state.chhimarkePhase === 'ghopte_air') {
+                    state.isAirborne = false;
+                    if (state.airProgress >= 0.34 && state.airProgress <= 0.88) {
+                        state.chhimarkePhase = 'ready';
+                        setHandPose('ghopte_grab', 500);
+                        playSound('success');
+                        spawnParticles(cx, rect.height * 0.46, '#34d399', 22);
+                        showFeedback('🎉 चरण ७ (छिमर्के) पूरा भयो! अब घोडे (पुल छिराउने)!', 'success');
+                        completeCurrentStage();
+                    } else {
+                        state.chhimarkePhase = 'ready';
+                        handleFoul('घोप्टो पारेर गट्टी समात्न सकिएन');
+                    }
+                }
+                return;
+            }
+​
+            if (s === 8) {
+                const allPassed = state.pebbles.every(p => p.passedBridge);
+                if (allPassed) {
+                    state.leftHand.pulse = 1.0;
+                    playSound('success');
+                    spawnParticles(rect.width * 0.24, rect.height * 0.56, '#34d399', 24);
+                    showFeedback('🎉 चरण ८ (घोडे) पूरा भयो! अब अन्तिम चरण ९ (ऋण)!', 'success');
+                    completeCurrentStage();
+                } else if (!state.isAirborne) {
+                    startToss();
+                } else if (state.pickedThisToss >= 1) {
+                    finishSingleTossSuccess();
+                } else {
+                    showFeedback('बच्चा गट्टी ट्याप गरी पुलमुनिबाट छिराउनुहोस्!', 'info');
+                }
+                return;
+            }
+​
+            if (s === 9) {
+                if (state.rinPhase === 'ready') {
+                    state.rinPhase = 'back_air';
+                    startToss(2700);
+                } else if (state.rinPhase === 'back_air') {
+                    state.isAirborne = false;
+                    const accuracy = 1 - Math.min(1, Math.abs(state.airProgress - 0.58) * 1.9);
+                    const caughtOnBack = Math.max(0, Math.min(5, Math.round(accuracy * 5)));
+                    state.balancedCount = caughtOnBack;
+​
+                    if (caughtOnBack <= 3) {
+                        state.rinPhase = 'ready';
+                        handleFoul(`ढाडमा ${toNepaliNum(caughtOnBack)} मात्र अडियो (४ वा ५ चाहिन्छ)`);
+                        return;
+                    }
+​
+                    state.rinPhase = 'back_balanced';
+                    state.hand.targetX = cx;
+                    state.hand.targetY = rect.height * 0.62;
+                    setHandPose('back', 99999);
+                    playSound('clack');
+                    spawnParticles(cx, rect.height * 0.60, '#fbbf24', 18);
+                    showFeedback(`🤚 स्याबास! ढाडमा ${toNepaliNum(caughtOnBack)} गट्टी अडियो! अब पुनः माथि फालेर हत्केलामा समात्नुहोस्!`, 'success');
+                    updateStageRequirements();
+                    updateUI();
+                } else if (state.rinPhase === 'back_balanced') {
+                    state.rinPhase = 'catch_air';
+                    state.hand.pose = 'open';
+                    state.hand.poseTimer = 0;
+                    startToss(2600);
+                } else if (state.rinPhase === 'catch_air') {
+                    state.isAirborne = false;
+                    if (state.airProgress >= 0.34 && state.airProgress <= 0.88) {
+                        const finalCaught = state.balancedCount;
+                        const curPlayer = state.players[state.currentPlayerIdx];
+                        curPlayer.rin += finalCaught;
+                        curPlayer.rounds += 1;
+                        state.debt = curPlayer.rin;
+                        state.rinPhase = 'ready';
+​
+                        state.hand.targetX = cx;
+                        state.hand.targetY = rect.height * 0.46;
+                        setHandPose('catching', 550);
+                        state.hand.holdingCount = finalCaught;
+                        playSound('success');
+                        spawnParticles(cx, rect.height * 0.46, '#34d399', 26);
+                        showFeedback(`🎉 गजब ऋण! हत्केलामा ${toNepaliNum(finalCaught)} वटै गट्टी समातियो—${toNepaliNum(finalCaught)} ऋण जोडियो! अब फेरि चरण १ बाट सुरु!`, 'success');
+                        updateUI();
+                        setTimeout(() => {
+                            setupStage(1);
+                        }, 1350);
+                    } else {
+                        state.rinPhase = 'ready';
+                        handleFoul('पुनः उफालेर हत्केलामा ४ वा ५ गट्टी समात्न सकिएन');
+                    }
+                }
+            }
+        }
+​
+        function triggerSecondaryAction(fromAI = false) {
+            const curPlayer = state.players[state.currentPlayerIdx];
+            if (!fromAI && curPlayer && curPlayer.isAI) return;
+            if (state.stage === 5 && state.isAirborne && !state.groundTouchedThisToss) {
+                const rect = canvas.parentElement.getBoundingClientRect();
+                const tx = rect.width * 0.5;
+                const ty = rect.height * 0.72;
+                state.groundTouchedThisToss = true;
+                playSound('ground');
+                triggerHandFeedback(tx, ty, 'middle_finger_touch');
+                spawnParticles(tx, ty, '#fde047', 16);
+                showFeedback('🖕 माझी औँलाले भुइँ छोइयो! अब माथिको गट्टी समात्नुहोस्!', 'success');
+                updateStageRequirements();
+            }
+        }
+​
+        function startToss(customDuration = null) {
+            state.isAirborne = true;
+            state.airProgress = 0;
+            state.airDuration = customDuration || (state.stage === 8 ? 2850 : 2550);
+            state.pickedThisToss = 0;
+            state.groundTouchedThisToss = false;
+            state.aiStepDone = false;
+            state.hand.actionState = 'idle';
+            state.hand.userHovering = false;
+            state.hand.holdingCount = 0;
+            const rect = canvas.parentElement.getBoundingClientRect();
+            state.hand.targetX = rect.width * 0.5;
+            state.hand.targetY = rect.height * 0.62;
+            setHandPose('toss', 320);
+            playSound('toss');
+            updateStageRequirements();
+            updateUI();
+        }
+​
+        canvas.addEventListener('pointerdown', (e) => {
+            const curPlayer = state.players[state.currentPlayerIdx];
+            if (curPlayer && curPlayer.isAI) return;
+​
+            initAudio();
+            const rect = canvas.getBoundingClientRect();
+            const clickX = e.clientX - rect.left;
+            const clickY = e.clientY - rect.top;
+​
+            if (!state.isAirborne || [6, 7, 9].includes(state.stage)) {
+                triggerPrimaryAction();
+                return;
+            }
+​
+            const readyToCatch =
+                ([1, 2, 3, 4].includes(state.stage) && state.pickedThisToss >= state.targetPickThisToss) ||
+                (state.stage === 5 && state.groundTouchedThisToss) ||
+                (state.stage === 8 && state.pickedThisToss >= 1);
+​
+            if (readyToCatch) {
+                finishSingleTossSuccess();
+                return;
+            }
+​
+            if (state.stage === 5) {
+                if (!state.groundTouchedThisToss) {
+                    state.groundTouchedThisToss = true;
+                    playSound('ground');
+                    triggerHandFeedback(clickX, clickY, 'middle_finger_touch');
+                    spawnParticles(clickX, clickY, '#fde047', 16);
+                    showFeedback('🖕 माझी औँलाले भुइँ छोइयो! अब माथिको गट्टी समात्नुहोस्!', 'success');
+                    updateStageRequirements();
+                }
+                return;
+            }
+​
+            let closest = null;
+            let minDist = 58;
+            for (const p of state.pebbles) {
+                if (p.picked || (state.stage === 8 && p.passedBridge)) continue;
+                const d = Math.hypot(p.x - clickX, p.y - clickY);
+                if (d < minDist) {
+                    minDist = d;
+                    closest = p;
+                }
+            }
+​
+            if (!closest) return;
+​
+            if (state.stage === 8) {
+                closest.passedBridge = true;
+                closest.targetX = rect.width * 0.16;
+                closest.targetY = rect.height * 0.62 + (state.subStep - 1.5) * 20;
+                state.pickedThisToss = 1;
+                state.leftHand.pulse = 1.0;
+                playSound('clack');
+                triggerHandFeedback(closest.x, closest.y, 'flick');
+                spawnParticles(rect.width * 0.22, rect.height * 0.58, '#38bdf8', 14);
+                showFeedback(`🐎 बच्चा गट्टी (${toNepaliNum(state.subStep + 1)}/४) पुल पार भयो! अब आमा समात्नुहोस्!`, 'success');
+                updateStageRequirements();
+                return;
+            }
+​
+            const remainingNeeded = state.targetPickThisToss - state.pickedThisToss;
+            if (remainingNeeded <= 0) return;
+​
+            const available = state.pebbles.filter(p => !p.picked && p !== closest);
+            available.sort((a, b) => Math.hypot(a.x - closest.x, a.y - closest.y) - Math.hypot(b.x - closest.x, b.y - closest.y));
+            const toGrab = [closest, ...available.slice(0, remainingNeeded - 1)];
+​
+            const grabPose = toGrab.length > 1 ? 'cupped_grab' : 'grab';
+            toGrab.forEach(p => {
+                p.picked = true;
+                spawnParticles(p.x, p.y, '#fde047', 10);
+            });
+​
+            state.pickedThisToss += toGrab.length;
+            state.hand.holdingCount += toGrab.length;
+            playSound('clack');
+            triggerHandFeedback(closest.x, closest.y, grabPose);
+            updateStageRequirements();
+​
+            if (toGrab.length > 1) {
+                showFeedback(`✊ हत्केला खुम्च्याएर ${toNepaliNum(toGrab.length)} वटै सोहोरियो! अब माथिको गट्टी समात्नुहोस्!`, 'success');
+            } else {
+                showFeedback('✊ १ गट्टी टिपियो! अब माथिको गट्टी समात्नुहोस्!', 'success');
+            }
+        });
+​
+        canvas.addEventListener('pointermove', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const mx = e.clientX - rect.left;
+            const my = e.clientY - rect.top;
+            if (state.hand.poseTimer <= 0 && !['back', 'scissor_pinch'].includes(state.hand.pose)) {
+                state.hand.userHovering = true;
+                state.hand.targetX = mx;
+                state.hand.targetY = my;
+            }
+        });
+​
+        function finishSingleTossSuccess() {
+            const rect = canvas.parentElement.getBoundingClientRect();
+            const catchX = rect.width * 0.5;
+            const catchY = rect.height * 0.45;
+​
+            state.isAirborne = false;
+            state.airProgress = 0;
+            state.subStep++;
+            playSound('success');
+​
+            state.hand.targetX = catchX;
+            state.hand.targetY = catchY;
+            state.hand.holdingCount += 1;
+            state.hand.caughtVisualTimer = 460;
+            setHandPose('catching', 420);
+            spawnParticles(catchX, catchY, '#fde047', 16);
+​
+            const s = state.stage;
+            let stageCompleted = false;
+​
+            if (s === 1 && state.subStep >= 4) {
+                stageCompleted = true;
+                showFeedback('🎉 चरण १ (एक-एके) पूरा भयो! अब दुई-दुई!', 'success');
+            } else if (s === 2 && state.subStep >= 2) {
+                stageCompleted = true;
+                showFeedback('🎉 चरण २ (दुई-दुई) पूरा भयो! अब तिन-एके!', 'success');
+            } else if (s === 3 && state.subStep >= 2) {
+                stageCompleted = true;
+                showFeedback('🎉 चरण ३ (तिन-एके) पूरा भयो! अब चारै!', 'success');
+            } else if (s === 4) {
+                stageCompleted = true;
+                showFeedback('🎉 चरण ४ (चारै) पूरा भयो! अब नुन चटाई!', 'success');
+            } else if (s === 5 && state.subStep >= 2) {
+                stageCompleted = true;
+                showFeedback('🎉 चरण ५ (नुन चटाई) पूरा भयो! अब कैँचे!', 'success');
+            } else if (s === 8) {
+                const allPassed = state.pebbles.every(p => p.passedBridge);
+                if (allPassed) {
+                    showFeedback('🐎 चारै बच्चा पुल पार भए! अब आमा गट्टी पनि पुलबाट तान्नुहोस्!', 'success');
+                }
+            }
+​
+            if (stageCompleted) {
+                completeCurrentStage();
+            } else {
+                updateStageRequirements();
+                updateUI();
+            }
+        }
+​
+        function handleFoul(reason) {
+            state.isAirborne = false;
+            state.airProgress = 0;
+            state.hand.pose = 'open';
+            state.hand.poseTimer = 0;
+            playSound('fail');
+​
+            const curPlayer = state.players[state.currentPlayerIdx];
+            curPlayer.stage = state.stage;
+            switchToNextPlayer(`❌ ${curPlayer.name} आउट (${reason})!`);
+        }
+​
+        function completeCurrentStage() {
+            if (state.stage < 9) {
+                const nextStage = state.stage + 1;
+                setTimeout(() => setupStage(nextStage), 900);
+            } else {
+                setupStage(1);
+            }
+        }
+​
+        function handleOverlayAction() {
+            document.getElementById('overlay-screen').classList.add('hidden');
+            resetFullGame();
+        }
+​
+        function jumpToStage(stageNum) {
+            document.getElementById('overlay-screen').classList.add('hidden');
+            setupStage(stageNum);
+        }
+​
+        function resetFullGame() {
+            document.getElementById('overlay-screen').classList.add('hidden');
+            state.players = createPlayersForMode(state.gameMode);
+            state.currentPlayerIdx = 0;
+            state.debt = 0;
+            setupStage(1);
+        }
+​
+        function openRulesModal() {
+            document.getElementById('rules-modal').classList.remove('hidden');
+        }
+​
+        function closeRulesModal() {
+            document.getElementById('rules-modal').classList.add('hidden');
+        }
+​
+        function updateUI() {
+            const curPlayer = state.players[state.currentPlayerIdx] || { name: 'खेलाडी १', rin: 0, rounds: 1 };
+            const stageObj = STAGES[state.stage - 1] || STAGES[0];
+​
+            document.getElementById('hud-player').textContent = curPlayer.name;
+            document.getElementById('hud-stage').textContent = `${toNepaliNum(state.stage)} / ९`;
+            document.getElementById('hud-debt').textContent = toNepaliNum(curPlayer.rin);
+            document.getElementById('hud-round').textContent = `चक्र ${toNepaliNum(curPlayer.rounds)}`;
+​
+            document.getElementById('stage-badge').textContent = `चरण ${toNepaliNum(state.stage)}: ${stageObj.name}`;
+            document.getElementById('stage-subtitle').textContent = `(${stageObj.roman})`;
+            document.getElementById('stage-instruction').innerHTML = stageObj.instruction;
+​
+            const subEl = document.getElementById('substep-indicator');
+            if (state.stage === 1) subEl.textContent = `बाँकी टिपाइ: ${toNepaliNum(4 - state.subStep)} / ४`;
+            else if (state.stage === 2) subEl.textContent = `बाँकी जोडी: ${toNepaliNum(2 - state.subStep)} / २`;
+            else if (state.stage === 3) subEl.textContent = state.subStep === 0 ? 'पहिलो: ३ सोहोर्ने' : 'दोस्रो: १ टिप्ने';
+            else if (state.stage === 4) subEl.textContent = 'एकैमुठीमा ४ सोहोर्ने';
+            else if (state.stage === 5) subEl.textContent = `नुन चटाई: ${toNepaliNum(state.subStep)} / २`;
+            else if (state.stage === 6) subEl.textContent = 'कैँचे कला';
+            else if (state.stage === 7) subEl.textContent = 'छिमर्के (ढाड + घोप्टो)';
+            else if (state.stage === 8) {
+                const passed = state.pebbles.filter(p => p.passedBridge).length;
+                subEl.textContent = `पुल पार: ${toNepaliNum(passed)} / ४`;
+            } else {
+                subEl.textContent = `ढाडमा अडिएको ऋण: ${toNepaliNum(state.balancedCount)}`;
+            }
+​
+            const strip = document.getElementById('players-strip');
+            strip.className = `mt-2 grid grid-cols-${state.players.length} gap-2 text-xs`;
+            strip.innerHTML = state.players.map((p, idx) => {
+                const active = idx === state.currentPlayerIdx;
+                return `
+                    <div class="px-3 py-1.5 rounded-xl border flex items-center justify-between ${active ? 'bg-amber-950/90 border-amber-400 shadow' : 'bg-[#291910]/80 border-[#5e3d25] opacity-80'}">
+                        <span class="font-bold ${active ? 'text-amber-300' : 'text-amber-100/80'}">${active ? '👉 ' : ''}${p.name}</span>
+                        <span class="text-amber-200/80">चरण: <b>${toNepaliNum(p.stage)}</b> | ऋण: <b class="text-rose-400">${toNepaliNum(p.rin)}</b></span>
+                    </div>
+                `;
+            }).join('');
+​
+            renderStagePills();
+        }
+​
+        function updateAIPlayer(dt) {
+            const curPlayer = state.players[state.currentPlayerIdx];
+            if (!curPlayer || !curPlayer.isAI) return;
+​
+            const rect = canvas.parentElement.getBoundingClientRect();
+            const w = rect.width || 600;
+            const h = rect.height || 360;
+​
+            if (!state.isAirborne) {
+                state.aiTimer -= dt;
+                if (state.aiTimer <= 0) {
+                    state.aiTimer = 850;
+                    triggerPrimaryAction(true);
+                }
+                return;
+            }
+​
+            if (!state.aiStepDone && state.airProgress >= 0.44) {
+                state.aiStepDone = true;
+​
+                // कम्प्युटरको प्राकृतिक गल्ती दर (~१४%)
+                if (Math.random() < 0.14) return;
+​
+                if ([1, 2, 3, 4].includes(state.stage)) {
+                    const available = state.pebbles.filter(p => !p.picked);
+                    const requiredThisToss =
+                        state.stage === 1 ? 1 :
+                        state.stage === 2 ? 2 :
+                        state.stage === 3 ? (state.subStep === 0 ? 3 : 1) : 4;
+                    const needCount = Math.min(requiredThisToss - state.pickedThisToss, available.length);
+                    if (needCount > 0) {
+                        const target = available[0];
+                        const sortedByDist = [...available].sort((a, b) =>
+                            Math.hypot(a.x - target.x, a.y - target.y) - Math.hypot(b.x - target.x, b.y - target.y)
+                        );
+                        const toGrab = sortedByDist.slice(0, needCount);
+                        toGrab.forEach(p => {
+                            p.picked = true;
+                            spawnParticles(p.x, p.y, '#fde047', 10);
+                        });
+                        state.pickedThisToss += toGrab.length;
+                        state.hand.holdingCount += toGrab.length;
+                        playSound('clack');
+                        triggerHandFeedback(target.x, target.y, toGrab.length > 1 ? 'cupped_grab' : 'grab');
+                        if (state.stage === 2) showFeedback(`🤖 ${curPlayer.name} ले एकैचोटि २ गट्टी सोहोर्‍यो!`, 'info');
+                        else if (state.stage === 3) showFeedback(state.subStep === 0 ? `🤖 ${curPlayer.name} ले पहिले ३ गट्टी एकैचोटि सोहोर्‍यो!` : `🤖 ${curPlayer.name} ले बाँकी १ गट्टी टिप्यो!`, 'info');
+                        else if (state.stage === 4) showFeedback(`🤖 ${curPlayer.name} ले एकैचोटि ४ वटै गट्टी सोहोर्‍यो!`, 'info');
+                        else showFeedback(`🤖 ${curPlayer.name} ले १ गट्टी टिप्यो!`, 'info');
+                        updateStageRequirements();
+                    }
+                } else if (state.stage === 5) {
+                    triggerSecondaryAction(true);
+                } else if (state.stage === 8) {
+                    const nextPebble = state.pebbles.find(p => !p.passedBridge);
+                    if (nextPebble) {
+                        nextPebble.passedBridge = true;
+                        nextPebble.targetX = w * 0.16;
+                        nextPebble.targetY = h * 0.62 + (state.subStep - 1.5) * 20;
+                        state.pickedThisToss = 1;
+                        state.leftHand.pulse = 1.0;
+                        playSound('clack');
+                        triggerHandFeedback(nextPebble.x, nextPebble.y, 'flick');
+                    }
+                } else if ([6, 7, 9].includes(state.stage)) {
+                    triggerPrimaryAction(true);
+                }
+            }
+​
+            if (state.aiStepDone && state.airProgress >= 0.72 && [1, 2, 3, 4, 5, 8].includes(state.stage)) {
+                finishSingleTossSuccess();
+            }
+        }
+​
+        function updatePhysics(dt) {
+            updateAIPlayer(dt);
+​
+            for (const p of state.pebbles) {
+                p.x += (p.targetX - p.x) * 0.18;
+                p.y += (p.targetY - p.y) * 0.18;
+            }
+​
+            if (state.isAirborne) {
+                state.airProgress += dt / state.airDuration;
+                if (state.airProgress >= 1.0) {
+                    state.airProgress = 1.0;
+                    handleFoul('माथिको गट्टी भुइँमा खस्यो!');
+                }
+            }
+​
+            state.hand.x += (state.hand.targetX - state.hand.x) * 0.22;
+            state.hand.y += (state.hand.targetY - state.hand.y) * 0.22;
+​
+            if (state.hand.poseTimer > 0) {
+                state.hand.poseTimer -= dt;
+                if (state.hand.poseTimer <= 0 && !['back', 'scissor_pinch'].includes(state.hand.pose)) {
+                    state.hand.pose = 'open';
+                }
+            }
+            if (state.hand.grabFlash > 0) state.hand.grabFlash = Math.max(0, state.hand.grabFlash - dt * 0.003);
+            if (state.hand.caughtVisualTimer > 0) state.hand.caughtVisualTimer = Math.max(0, state.hand.caughtVisualTimer - dt);
+            if (state.leftHand.pulse > 0) state.leftHand.pulse = Math.max(0, state.leftHand.pulse - dt * 0.003);
+​
+            for (let i = state.particles.length - 1; i >= 0; i--) {
+                const pt = state.particles[i];
+                pt.x += pt.vx;
+                pt.y += pt.vy;
+                pt.vy += 0.08;
+                pt.life -= dt * 0.0022;
+                if (pt.life <= 0) state.particles.splice(i, 1);
+            }
+        }
+​
+        function drawPebble(x, y, rx, ry, angle, palette, isMother = false) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(angle);
+​
+            ctx.fillStyle = 'rgba(28, 16, 8, 0.35)';
+            ctx.beginPath();
+            ctx.ellipse(3, 5, rx, ry, 0, 0, Math.PI * 2);
+            ctx.fill();
+​
+            const grad = ctx.createRadialGradient(-rx * 0.3, -ry * 0.3, 2, 0, 0, rx * 1.1);
+            grad.addColorStop(0, palette.light);
+            grad.addColorStop(0.55, palette.mid);
+            grad.addColorStop(1, palette.dark);
+​
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+            ctx.fill();
+​
+            ctx.strokeStyle = isMother ? '#fbbf24' : 'rgba(30, 20, 12, 0.45)';
+            ctx.lineWidth = isMother ? 2.2 : 1.2;
+            ctx.stroke();
+​
+            ctx.fillStyle = palette.vein;
+            ctx.beginPath();
+            ctx.ellipse(-rx * 0.28, -ry * 0.25, rx * 0.35, ry * 0.2, -0.3, 0, Math.PI * 2);
+            ctx.fill();
+​
+            ctx.restore();
+        }
+​
+        function drawLeftHandBridge(w, h) {
+            if (state.stage !== 8) return;
+            const bx = w * 0.24;
+            const by = h * 0.58;
+            const pulse = state.leftHand.pulse * 6;
+​
+            ctx.save();
+            ctx.translate(bx, by);
+​
+            ctx.fillStyle = 'rgba(25, 14, 7, 0.35)';
+            ctx.beginPath();
+            ctx.ellipse(0, 18, 42, 12, 0, 0, Math.PI * 2);
+            ctx.fill();
+​
+            ctx.strokeStyle = '#d99b66';
+            ctx.lineWidth = 15 + pulse * 0.4;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(-28, 14);
+            ctx.quadraticCurveTo(0, -42 - pulse, 28, 14);
+            ctx.stroke();
+​
+            ctx.strokeStyle = '#8c5327';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+​
+            ctx.fillStyle = '#fde68a';
+            ctx.font = 'bold 12px "Noto Sans Devanagari", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('पुल (ढोका)', 0, -36);
+​
+            ctx.restore();
+        }
+​
+        function drawRightHand() {
+            const { x, y, pose, grabFlash, holdingCount } = state.hand;
+            const isBack = ['back', 'scissor_pinch', 'ghopte_grab', 'scatter'].includes(pose);
+            const isCupped = ['grab', 'cupped_grab', 'catching'].includes(pose);
+​
+            ctx.save();
+            ctx.translate(x, y);
+​
+            if (grabFlash > 0) {
+                ctx.fillStyle = `rgba(251, 191, 36, ${grabFlash * 0.32})`;
+                ctx.beginPath();
+                ctx.arc(0, -10, 56, 0, Math.PI * 2);
+                ctx.fill();
+            }
+​
+            const skinGrad = ctx.createLinearGradient(-25, -40, 25, 65);
+            skinGrad.addColorStop(0, isBack ? '#d49562' : '#eab686');
+            skinGrad.addColorStop(1, '#b87644');
+​
+            ctx.fillStyle = skinGrad;
+            ctx.strokeStyle = '#7c4722';
+            ctx.lineWidth = 1.8;
+​
+            ctx.beginPath();
+            ctx.roundRect(-18, 16, 36, 54, 12);
+            ctx.fill();
+            ctx.stroke();
+​
+            ctx.strokeStyle = '#dc2626';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(-18, 34);
+            ctx.lineTo(18, 34);
+            ctx.stroke();
+            ctx.strokeStyle = '#facc15';
+            ctx.lineWidth = 1.5;
+            ctx.setLineDash([4, 4]);
+            ctx.stroke();
+            ctx.setLineDash([]);
+​
+            ctx.fillStyle = skinGrad;
+            ctx.strokeStyle = '#7c4722';
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, isCupped ? 24 : 27, isCupped ? 22 : 26, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+​
+            const fingerAngles = [-0.55, -0.25, 0, 0.25, 0.52];
+            const fingerBaseLengths = [24, 34, 38, 34, 26];
+​
+            for (let i = 0; i < 5; i++) {
+                let len = fingerBaseLengths[i];
+                let ang = fingerAngles[i];
+​
+                if (pose === 'middle_finger_touch') {
+                    len = i === 2 ? 44 : 13;
+                } else if (pose === 'scissor' || pose === 'scissor_pinch') {
+                    if (i === 1) { ang = -0.34; len = 38; }
+                    else if (i === 2) { ang = 0.34; len = 40; }
+                    else len = 14;
+                } else if (isCupped) {
+                    len = fingerBaseLengths[i] * 0.45;
+                }
+​
+                ctx.save();
+                ctx.rotate(ang);
+                ctx.fillStyle = skinGrad;
+                ctx.beginPath();
+                ctx.roundRect(-5, -18 - len, 10, len, 5);
+                ctx.fill();
+                ctx.stroke();
+​
+                if (isBack) {
+                    ctx.fillStyle = 'rgba(255, 241, 230, 0.75)';
+                    ctx.beginPath();
+                    ctx.ellipse(0, -18 - len + 4, 3.2, 4, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.restore();
+            }
+​
+            if (pose === 'back' || pose === 'scissor_pinch') {
+                const count = pose === 'scissor_pinch' ? Math.max(1, state.balancedCount - 1) : state.balancedCount;
+                for (let k = 0; k < count; k++) {
+                    const ox = (k - (count - 1) / 2) * 14;
+                    drawPebble(ox, -12, 11, 8, 0.2 * k, pebblePalettes[k % 5]);
+                }
+                if (pose === 'scissor_pinch') {
+                    drawPebble(0, -44, 12, 9, 0.1, pebblePalettes[4], true);
+                }
+            } else if (!state.isAirborne && holdingCount > 0) {
+                const showCount = Math.min(5, holdingCount);
+                for (let k = 0; k < showCount; k++) {
+                    const ang = (k / showCount) * Math.PI * 2;
+                    const ox = showCount === 1 ? 0 : Math.cos(ang) * 9;
+                    const oy = showCount === 1 ? -4 : Math.sin(ang) * 7 - 4;
+                    drawPebble(ox, oy, 11, 8, 0.3 * k, pebblePalettes[k % 5]);
+                }
+            }
+​
+            ctx.restore();
+        }
+​
+        function drawTimingBar(w, h) {
+            const showBar =
+                (state.stage === 6 && ['back_air', 'final_toss'].includes(state.kaichePhase) && state.isAirborne) ||
+                (state.stage === 7 && ['back_air', 'ghopte_air'].includes(state.chhimarkePhase) && state.isAirborne) ||
+                (state.stage === 9 && ['back_air', 'catch_air'].includes(state.rinPhase) && state.isAirborne);
+​
+            if (!showBar) return;
+​
+            const barW = Math.min(280, w * 0.65);
+            const barH = 14;
+            const bx = (w - barW) / 2;
+            const by = 24;
+​
+            ctx.save();
+            ctx.fillStyle = 'rgba(30, 18, 10, 0.8)';
+            ctx.beginPath();
+            ctx.roundRect(bx, by, barW, barH, 7);
+            ctx.fill();
+​
+            ctx.fillStyle = '#10b981';
+            ctx.beginPath();
+            ctx.roundRect(bx + barW * 0.36, by + 2, barW * 0.48, barH - 4, 5);
+            ctx.fill();
+​
+            const markerX = bx + Math.min(1, state.airProgress) * barW;
+            ctx.fillStyle = '#fbbf24';
+            ctx.beginPath();
+            ctx.arc(markerX, by + barH / 2, 9, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#241710';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            ctx.restore();
+        }
+​
+        function gameLoop(timestamp) {
+            if (!state.lastTimestamp) state.lastTimestamp = timestamp;
+            const dt = Math.min(50, timestamp - state.lastTimestamp);
+            state.lastTimestamp = timestamp;
+​
+            updatePhysics(dt);
+​
+            const rect = canvas.parentElement.getBoundingClientRect();
+            const w = rect.width || 600;
+            const h = rect.height || 360;
+​
+            ctx.clearRect(0, 0, w, h);
+​
+            drawLeftHandBridge(w, h);
+​
+            for (const p of state.pebbles) {
+                if (p.picked) continue;
+                drawPebble(p.x, p.y, p.rx, p.ry, p.angle, p.palette);
+            }
+​
+            drawRightHand();
+​
+            if (state.isAirborne) {
+                const arc = Math.sin(state.airProgress * Math.PI);
+                const airX = w * 0.5;
+                const airY = h * 0.56 - arc * (h * 0.42);
+                const scale = 1 + arc * 0.45;
+                drawPebble(airX, airY, 18 * scale, 13 * scale, state.airProgress * 5, pebblePalettes[4], true);
+            }
+​
+            drawTimingBar(w, h);
+​
+            for (const pt of state.particles) {
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, pt.life);
+                ctx.fillStyle = pt.color;
+                ctx.beginPath();
+                ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+​
+            requestAnimationFrame(gameLoop);
+        }
+​
+        window.onload = function () {
+            resizeCanvas();
+            resetFullGame();
+            requestAnimationFrame(gameLoop);
+        };
+    </script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="ne">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>पाँचगट्टी (गट्टी) - परम्परागत नेपाली खेल</title>
+    <meta name="description" content="नेपालका गाउँघर र चौतारीमा खेलिने मौलिक पाँचगट्टी (गट्टी) खेल अनलाइन खेल्नुहोस् - एक-एके देखि ऋणसम्मका ९ वटै चरण र वास्तविक हात एनिमेसनसहित।">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700;800&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans Devanagari', 'Poppins', sans-serif;
+            background-color: #241710;
+            color: #fdf6e3;
+            overflow-x: hidden;
+            touch-action: manipulation;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        /* गाउँघरको आँगन / माटोको चौतारी बनावट */
+        .courtyard-bg {
+            background: radial-gradient(circle at center, #d9b382 0%, #b88b58 55%, #8c6239 100%);
+            box-shadow: inset 0 0 60px rgba(44, 26, 12, 0.75);
+            position: relative;
+        }
+
+        .courtyard-texture {
+            background-image: radial-gradient(rgba(62, 39, 35, 0.12) 1px, transparent 0),
+                              radial-gradient(rgba(255, 248, 220, 0.15) 1px, transparent 0);
+            background-size: 24px 24px;
+            background-position: 0 0, 12px 12px;
+        }
+
+        /* आकर्षक खेल बटनहरू */
+        .game-btn {
+            transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 0 #4a2511, 0 6px 12px rgba(0, 0, 0, 0.35);
+        }
+        .game-btn:active:not(:disabled) {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #4a2511, 0 2px 4px rgba(0, 0, 0, 0.35);
+        }
+        .game-btn:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* कस्टम स्क्रोलबार */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #3d281c;
+            border-radius: 8px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #a67c52;
+            border-radius: 8px;
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.7); }
+            50% { box-shadow: 0 0 0 10px rgba(251, 191, 36, 0); }
+        }
+        .animate-pulse-glow {
+            animation: pulseGlow 1.6s infinite;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between bg-[#241710]">
+
+    <!-- माथिल्लो हेडर र अङ्क तालिका (HUD) -->
+    <header class="w-full max-w-4xl mx-auto px-3 pt-3 pb-2">
+        <div class="bg-[#3b2518] border-2 border-[#7c5334] rounded-2xl p-3 shadow-xl flex flex-wrap items-center justify-between gap-2">
+            <!-- शीर्षक -->
+            <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-full bg-gradient-to-br from-amber-400 to-amber-700 flex items-center justify-center shadow-inner border border-amber-200 text-xl font-bold text-[#241710]">
+                    🪨
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-extrabold text-amber-300 leading-tight tracking-wide">
+                        पाँचगट्टी <span class="text-xs sm:text-sm font-normal text-amber-100/80">(गट्टी खेल)</span>
+                    </h1>
+                    <p class="text-[11px] text-amber-200/75">मौलिक नेपाली चौतारी खेल</p>
+                </div>
+            </div>
+
+            <!-- अङ्क, ऋण र पालो विवरण -->
+            <div class="flex items-center gap-2 sm:gap-3 text-center">
+                <div class="bg-[#291910] border border-[#613f26] px-2.5 py-1.5 rounded-xl">
+                    <div class="text-[10px] text-amber-200/70 uppercase">खेलाडी पालो</div>
+                    <div id="hud-player" class="text-xs sm:text-sm font-bold text-amber-300">खेलाडी १</div>
+                </div>
+                <div class="bg-[#291910] border border-[#613f26] px-2.5 py-1.5 rounded-xl">
+                    <div class="text-[10px] text-amber-200/70 uppercase">चरण (Stage)</div>
+                    <div id="hud-stage" class="text-xs sm:text-sm font-bold text-amber-400">१ / ९</div>
+                </div>
+                <div class="bg-[#291910] border border-[#613f26] px-2.5 py-1.5 rounded-xl">
+                    <div class="text-[10px] text-rose-200/70 uppercase">जम्मा ऋण</div>
+                    <div id="hud-debt" class="text-xs sm:text-sm font-bold text-rose-400">०</div>
+                </div>
+                <div class="bg-[#291910] border border-[#613f26] px-2.5 py-1.5 rounded-xl">
+                    <div class="text-[10px] text-emerald-200/70 uppercase">चक्र (Round)</div>
+                    <div id="hud-round" class="text-xs sm:text-sm font-bold text-emerald-300">चक्र १</div>
+                </div>
+            </div>
+
+            <!-- नियन्त्रण बटनहरू -->
+            <div class="flex items-center gap-1.5">
+                <select id="player-count-select" onchange="changeGameMode(this.value)" title="खेल मोड" class="bg-[#4f3322] text-amber-200 text-xs font-bold rounded-xl px-2.5 py-2 border border-[#855a3c] focus:outline-none">
+                    <option value="ai" selected>🤖 कम्प्युटरसँग (१ विरुद्ध AI)</option>
+                    <option value="2">👥 २ खेलाडी</option>
+                    <option value="3">👥 ३ खेलाडी</option>
+                </select>
+                <button id="btn-sound" onclick="toggleSound()" title="आवाज अन/अफ" class="p-2 rounded-xl bg-[#4f3322] hover:bg-[#63412c] border border-[#855a3c] text-amber-200 text-sm font-semibold transition">
+                    🔊
+                </button>
+                <button onclick="openRulesModal()" class="px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs sm:text-sm shadow border border-amber-300/40 transition flex items-center gap-1">
+                    📜 <span>नियम</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- खेलाडीहरूको अवस्था र ऋण तालिका -->
+        <div id="players-strip" class="mt-2 grid grid-cols-2 gap-2 text-xs"></div>
+
+        <!-- ९ चरणको प्रगति पट्टी -->
+        <div class="mt-2 bg-[#332014] border border-[#5e3d25] rounded-xl p-1.5 overflow-x-auto">
+            <div id="stage-pills" class="flex items-center justify-between min-w-[600px] gap-1 text-[11px] font-semibold"></div>
+        </div>
+    </header>
+
+    <!-- मुख्य खेल मैदान (आँगन / चौतारी) -->
+    <main class="flex-1 w-full max-w-4xl mx-auto px-3 py-1 flex flex-col justify-center">
+        <!-- वर्तमान चरणको निर्देशन बक्स -->
+        <div class="bg-[#3b2518]/95 border border-[#7c5334] rounded-2xl p-3 mb-2.5 shadow-md flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
+            <div>
+                <div class="flex items-center gap-2">
+                    <span id="stage-badge" class="px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-300 text-xs font-bold">
+                        चरण १: एक-एके
+                    </span>
+                    <span id="stage-subtitle" class="text-xs text-amber-100/70">(Ek-Eke)</span>
+                </div>
+                <p id="stage-instruction" class="text-xs sm:text-sm text-amber-50 mt-1 leading-relaxed">
+                    ५ गट्टी छरिएका छन्। <b>'गट्टी फाल्नुहोस्'</b> थिच्नुहोस् र माथिको ढुङ्गा खस्नुअघि भुइँको <b>१ वटा गट्टी</b> माथि ट्याप गर्नुहोस्।
+                </p>
+            </div>
+            <div id="substep-indicator" class="shrink-0 bg-[#26170e] border border-[#613f26] px-3 py-1.5 rounded-xl text-xs font-bold text-amber-300">
+                बाँकी टिपाइ: ४ / ४
+            </div>
+        </div>
+
+        <!-- खेल क्यानभास कन्टेनर -->
+        <div class="relative w-full h-[340px] sm:h-[400px] rounded-3xl overflow-hidden border-4 border-[#5e3c24] shadow-2xl courtyard-bg courtyard-texture">
+            <canvas id="gattiCanvas" class="w-full h-full block cursor-pointer"></canvas>
+
+            <!-- खेल सन्देश पपअप -->
+            <div id="feedback-banner" class="pointer-events-none absolute top-4 left-1/2 -translate-x-1/2 px-5 py-2 rounded-full font-bold text-sm sm:text-base shadow-lg opacity-0 transition-opacity duration-200 z-20 whitespace-nowrap">
+                सन्देश
+            </div>
+
+            <!-- ओभरले कार्ड -->
+            <div id="overlay-screen" class="hidden absolute inset-0 bg-[#1f130c]/85 backdrop-blur-sm flex flex-col items-center justify-center p-5 text-center z-30">
+                <div id="overlay-icon" class="text-5xl mb-2">🎉</div>
+                <h2 id="overlay-title" class="text-2xl sm:text-3xl font-extrabold text-amber-300 mb-2">बधाई छ!</h2>
+                <p id="overlay-desc" class="text-sm sm:text-base text-amber-100/90 max-w-md mb-4 leading-relaxed"></p>
+                <div id="overlay-stats" class="hidden w-full max-w-sm mb-5 space-y-2"></div>
+                <div class="flex flex-wrap justify-center gap-3">
+                    <button id="overlay-primary-btn" onclick="handleOverlayAction()" class="game-btn px-6 py-3 rounded-2xl bg-gradient-to-b from-amber-500 to-amber-700 text-white font-bold text-base border border-amber-300/50">
+                        फेरि खेल्नुहोस्
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- तल्लो नियन्त्रण प्यानल -->
+    <footer class="w-full max-w-4xl mx-auto px-3 pt-2 pb-4 space-y-4">
+        <div class="bg-[#3b2518] border-2 border-[#7c5334] rounded-2xl p-3 shadow-xl flex flex-wrap items-center justify-center gap-3">
+            <!-- मुख्य कार्य बटन -->
+            <button id="btn-primary-action" onclick="triggerPrimaryAction()" class="game-btn animate-pulse-glow px-6 py-3 rounded-2xl bg-gradient-to-b from-emerald-500 to-emerald-700 hover:from-emerald-400 hover:to-emerald-600 text-white font-extrabold text-sm sm:text-base border border-emerald-300/50 flex items-center gap-2">
+                <span>🖐️</span> <span id="primary-btn-text">गट्टी फाल्नुहोस् (Toss)</span>
+            </button>
+
+            <!-- विशेष चरण बटन -->
+            <button id="btn-secondary-action" onclick="triggerSecondaryAction()" class="hidden game-btn px-5 py-3 rounded-2xl bg-gradient-to-b from-amber-500 to-amber-700 hover:from-amber-400 hover:to-amber-600 text-white font-extrabold text-sm sm:text-base border border-amber-300/50 flex items-center gap-2">
+                <span id="secondary-btn-icon">🖕</span> <span id="secondary-btn-text">माझी औँलाले भुइँ छुनुहोस्!</span>
+            </button>
+
+            <!-- चरण छनोट ड्रपडाउन -->
+            <div class="flex items-center gap-1.5 bg-[#291910] border border-[#613f26] px-3 py-2 rounded-xl">
+                <label for="stage-select" class="text-xs text-amber-200/80 font-semibold">चरण छान्नुहोस्:</label>
+                <select id="stage-select" onchange="jumpToStage(parseInt(this.value))" class="bg-[#3b2518] text-amber-200 text-xs sm:text-sm font-bold rounded-lg px-2 py-1 border border-[#7c5334] focus:outline-none">
+                    <option value="1">१. एक-एके</option>
+                    <option value="2">२. दुई-दुई</option>
+                    <option value="3">३. तिन-एके</option>
+                    <option value="4">४. चारै (झ्याप्पै)</option>
+                    <option value="5">५. नुन चटाई (भुइँ छुने)</option>
+                    <option value="6">६. कैँचे</option>
+                    <option value="7">७. छिमर्के</option>
+                    <option value="8">८. घोडे (पुल छिराउने)</option>
+                    <option value="9">९. ऋण (अन्तिम चरण)</option>
+                </select>
+            </div>
+
+            <!-- रिसेट बटन -->
+            <button onclick="resetFullGame()" class="px-4 py-2.5 rounded-xl bg-[#4f3322] hover:bg-[#63412c] border border-[#855a3c] text-amber-200 text-xs sm:text-sm font-bold transition">
+                🔄 नयाँ खेल
+            </button>
+        </div>
+
+        <!-- वेबसाइट/AdSense मैत्री मौलिक जानकारी खण्ड -->
+        <section class="bg-[#2d1c12] border border-[#5e3d25] rounded-2xl p-4 text-xs sm:text-sm text-amber-100/85 leading-relaxed">
+            <h2 class="text-amber-300 font-bold text-sm sm:text-base mb-1.5">नेपाली परम्परागत पाँचगट्टी (गट्टी) खेलको बारेमा</h2>
+            <p>
+                पाँचगट्टी (गट्टी) नेपालका गाउँघर, चौतारी र आँगनमा खेलिने एक अत्यन्तै लोकप्रिय परम्परागत खेल हो। ५ वटा चिल्ला ढुङ्गाले खेलिने यो खेलले एकाग्रता, धैर्यता र हात-आँखाको सन्तुलन (Hand-eye coordination) बढाउँछ। यस अनलाइन संस्करणमा १. एक-एके, २. दुई-दुई, ३. तिन-एके, ४. चारै, ५. नुन चटाई, ६. कैँचे, ७. छिमर्के, ८. घोडे (पुल छिराउने) र ९. ऋण गरी सबै ९ वटै वास्तविक चरणहरू समेटिएका छन्।
+            </p>
+        </section>
+    </footer>
+
+    <!-- नियम पुस्तिका मोडल -->
+    <div id="rules-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-3">
+        <div class="bg-[#332014] border-2 border-[#8c5e3c] rounded-3xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="p-4 bg-[#26170e] border-b border-[#613f26] flex items-center justify-between">
+                <h2 class="text-lg sm:text-xl font-extrabold text-amber-300 flex items-center gap-2">
+                    📜 गट्टी (पाँचगट्टी) खेलको मौलिक नियमावली
+                </h2>
+                <button onclick="closeRulesModal()" class="w-8 h-8 rounded-full bg-[#4f3322] hover:bg-rose-700 text-amber-100 font-bold flex items-center justify-center transition">
+                    ✕
+                </button>
+            </div>
+            <div class="p-4 overflow-y-auto space-y-3 text-xs sm:text-sm text-amber-50/90 leading-relaxed">
+                <p class="bg-[#291910] p-3 rounded-xl border border-[#5e3d25] text-amber-200">
+                    <b>आधारभूत नियम:</b> ५ वटा चिल्ला गट्टी (ढुङ्गा) प्रयोग गरी १ देखि ९ चरणसम्म क्रमैसँग पार गर्नुपर्छ। माथि फालेको गट्टी भुइँमा खसेमा तुरुन्तै आउट भई अर्को खेलाडीको पालो आउँछ।
+                </p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div class="bg-[#3d2719] p-3 rounded-xl border border-[#6e482c]">
+                        <div class="font-bold text-amber-300">१. एक-एके (Ek-Eke)</div>
+                        <p class="text-xs mt-1">एउटा गट्टी माथि फालेर भुइँबाट १-१ वटा गट्टी टिप्दै माथिको गट्टी समात्ने (४ पटकमा)।</p>
+                    </div>
+                    <div class="bg-[#3d2719] p-3 rounded-xl border border-[#6e482c]">
+                        <div class="font-bold text-amber-300">२. दुई-दुई (Dui-Dui)</div>
+                        <p class="text-xs mt-1">एउटा गट्टी माथि फालेर भुइँबाट २-२ वटा गट्टी एकैपटक सोहोरेर टिप्दै समात्ने।</p>
+                    </div>
+                    <div class="bg-[#3d2719] p-3 rounded-xl border border-[#6e482c]">
+                        <div class="font-bold text-amber-300">३. तिन-एके (Tin-Eke)</div>
+                        <p class="text-xs mt-1">पहिले एकैपटक ३ वटा गट्टी सोहोरेर टिप्ने र अर्को पटकमा बाँकी १ गट्टी टिप्ने।</p>
+                    </div>
+                    <div class="bg-[#3d2719] p-3 rounded-xl border border-[#6e482c]">
+                        <div class="font-bold text-amber-300">४. चारै / झ्याप्पै (Charai)</div>
+                        <p class="text-xs mt-1">पाँचौँ गट्टी माथि फालेर भुइँका चारवटै गट्टी एकैमुठीमा सोहोरेर समात्ने।</p>
+                    </div>
+                    <div class="bg-[#3d2719] p-3 rounded-xl border border-[#6e482c]">
+                        <div class="font-bold text-amber-300">५. नुन चटाई (भुइँ छुने)</div>
+                        <p class="text-xs mt-1">पाँचवटै गट्टी हत्केलामा लिई एउटा माथि फालेर <b>माझी औँलाले भुइँ छुने</b> र माथि फालेको गट्टी समात्ने।</p>
+                    </div>
+                    <div class="bg-[#3d2719] p-3 rounded-xl border border-[#6e482c]">
+                        <div class="font-bold text-amber-300">६. कैँचे (Kaiche)</div>
+                        <p class="text-xs mt-1">५ गट्टी माथि फाली हातको ढाड/औँलामाथि थाप्ने, अडिएको मध्ये <b>१ गट्टीलाई दुई औँलाले च्याप्ने</b> र हत्केला माथि पारेर उफाली समात्ने।</p>
+                    </div>
+                    <div class="bg-[#3d2719] p-3 rounded-xl border border-[#6e482c]">
+                        <div class="font-bold text-amber-300">७. छिमर्के (Chhimarke)</div>
+                        <p class="text-xs mt-1">५ गट्टी माथि फालेर हत्केलाको उल्टो <b>ढाडमा अड्याउने</b> र पुनः आकाशमा उफाली हत्केला <b>घोप्टो पारेर</b> नखसाई पकड्ने।</p>
+                    </div>
+                    <div class="bg-[#3d2719] p-3 rounded-xl border border-[#6e482c]">
+                        <div class="font-bold text-amber-300">८. घोडे (पुल छिराउने)</div>
+                        <p class="text-xs mt-1">औँलाको पुल (ढोका) बनाई 'आमा' गट्टी माथि फाल्दै ४ 'बच्चा' गट्टी पुलमुनिबाट छिराउने र अन्त्यमा आमा पनि तान्ने।</p>
+                    </div>
+                    <div class="bg-[#3d2719] p-3 rounded-xl border border-[#6e482c] sm:col-span-2">
+                        <div class="font-bold text-amber-300">९. ऋण र निरन्तर चक्र (Loop Rule)</div>
+                        <p class="text-xs mt-1">चरण १ देखि ८ सम्म कुनै अङ्क हुँदैन। अन्तिम चरण 'ऋण' मा ५ गट्टी माथि फाली <b>हातको ढाडमा थाप्नुपर्छ</b>। यदि ढाडमा <b>३ वा सोभन्दा कम गट्टी अडियो भने तुरुन्तै आउट!</b> ४ वा ५ गट्टी अडियो भने मात्र पुनः माथि फालेर हत्केलामा (४ वा ५ वटै) समात्नुपर्छ—अनि मात्र त्यति ऋण जोडिन्छ र पुनः चरण १ बाट खेल दोहोरिन्छ!</p>
+                    </div>
+                </div>
+            </div>
+            <div class="p-3 bg-[#26170e] border-t border-[#613f26] text-right">
+                <button onclick="closeRulesModal()" class="game-btn px-5 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold text-sm">
+                    बुझेँ, खेलौँ!
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * पाँचगट्टी (गट्टी) - नेपाली परम्परागत खेल इन्जिन
+         * एकल फाइल (Single-file) HTML5 संस्करण
+         */
+
+        const nepaliDigits = ['०', '१', '२', '३', '४', '५', '६', '७', '८', '९'];
+        function toNepaliNum(num) {
+            return String(num).split('').map(c => (c >= '0' && c <= '9') ? nepaliDigits[parseInt(c)] : c).join('');
+        }
+
+        // वेब अडियो API ध्वनि प्रणाली
+        let soundEnabled = true;
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (AudioContext) audioCtx = new AudioContext();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('btn-sound').textContent = soundEnabled ? '🔊' : '🔇';
+        }
+
+        function playSound(type) {
+            if (!soundEnabled) return;
+            initAudio();
+            if (!audioCtx) return;
+
+            const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            if (type === 'toss') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(220, now);
+                osc.frequency.exponentialRampToValueAtTime(520, now + 0.18);
+                gain.gain.setValueAtTime(0.15, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.18);
+                osc.start(now);
+                osc.stop(now + 0.18);
+            } else if (type === 'clack') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(950, now);
+                osc.frequency.exponentialRampToValueAtTime(280, now + 0.07);
+                gain.gain.setValueAtTime(0.28, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.07);
+                osc.start(now);
+                osc.stop(now + 0.07);
+            } else if (type === 'ground') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(140, now);
+                osc.frequency.exponentialRampToValueAtTime(65, now + 0.12);
+                gain.gain.setValueAtTime(0.35, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.12);
+                osc.start(now);
+                osc.stop(now + 0.12);
+            } else if (type === 'success') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(523.25, now);
+                osc.frequency.setValueAtTime(659.25, now + 0.09);
+                osc.frequency.setValueAtTime(783.99, now + 0.18);
+                gain.gain.setValueAtTime(0.2, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+                osc.start(now);
+                osc.stop(now + 0.35);
+            } else if (type === 'fail') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(190, now);
+                osc.frequency.linearRampToValueAtTime(110, now + 0.28);
+                gain.gain.setValueAtTime(0.2, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.28);
+                osc.start(now);
+                osc.stop(now + 0.28);
+            }
+        }
+
+        // ९ वटै मौलिक चरणहरू
+        const STAGES = [
+            {
+                id: 1, name: 'एक-एके', roman: 'Ek-Eke', short: '१. एक-एके',
+                instruction: "‘गट्टी फाल्नुहोस्’ थिच्नुहोस् र माथिको ढुङ्गा खस्नुअघि भुइँको <b>१ वटा गट्टी</b> माथि ट्याप गर्नुहोस् (कुल ४ पटक)।"
+            },
+            {
+                id: 2, name: 'दुई-दुई', roman: 'Dui-Dui', short: '२. दुई-दुई',
+                instruction: "गट्टी फालेपछि हावामै हुँदा भुइँको गट्टीमा ट्याप गर्नुहोस्—हातले हत्केला खुम्च्याएर <b>२ वटै गट्टी एकैचोटि सोहोरेर</b> टिप्नेछ!"
+            },
+            {
+                id: 3, name: 'तिन-एके', roman: 'Tin-Eke', short: '३. तिन-एके',
+                instruction: "पहिले गट्टी फालेर ट्याप गर्दा हातले <b>३ वटै गट्टी एकैचोटि सोहोरेर</b> टिप्छ, र अर्को फालाइमा बाँकी <b>१ गट्टी</b> टिप्नुहोस्!"
+            },
+            {
+                id: 4, name: 'चारै (झ्याप्पै)', roman: 'Charai', short: '४. चारै',
+                instruction: "पाँचौँ गट्टी माथि फालेर ट्याप गर्नुहोस्—हातले हत्केला खुम्च्याएर <b>चारवटै गट्टी एकैचोटि सोहोर्नेछ</b>!"
+            },
+            {
+                id: 5, name: 'नुन चटाई', roman: 'Nun Chatai', short: '५. नुन चटाई',
+                instruction: "पाँचवटै गट्टी हत्केलामा लिई एउटा माथि फाल्नुहोस्, त्यसपछि <b>माझी औँलाले भुइँ छुनुहोस्</b> र माथि फालेको गट्टी समात्नुहोस्!"
+            },
+            {
+                id: 6, name: 'कैँचे', roman: 'Kaiche', short: '६. कैँचे',
+                instruction: "सबै ५ गट्टी हत्केलामा लिई माथि फाल्नुहोस्, हातको <b>ढाड/औँलामाथि थाप्नुहोस्</b>, अडिएको मध्ये <b>१ गट्टी दुई औँलाले च्याप्नुहोस्</b> र हत्केला माथि पारेर उफाली समात्नुहोस्!"
+            },
+            {
+                id: 7, name: 'छिमर्के', roman: 'Chhimarke', short: '७. छिमर्के',
+                instruction: "पहिले <b>‘ढाडमा अड्याउनुहोस्’</b> थिची ढुङ्गा अड्याउनुहोस्, त्यसपछि पुनः उफालेर हरियो क्षेत्रमा <b>‘घोप्टो पकड्नुहोस्’</b>!"
+            },
+            {
+                id: 8, name: 'घोडे (पुल छिराउने)', roman: 'Ghode', short: '८. घोडे',
+                instruction: "‘आमा’ गट्टी माथि फाल्दै ४ वटै ‘बच्चा’ गट्टी ट्याप गरी <b>औँलाको पुलमुनिबाट</b> छिराउनुहोस्, अन्त्यमा आमा तान्नुहोस्!"
+            },
+            {
+                id: 9, name: 'ऋण (अन्तिम चरण)', roman: 'Rin', short: '९. ऋण',
+                instruction: "५ गट्टी माथि फालेर <b>हातको ढाडमा थाप्नुहोस्</b>। <b>३ वा सोभन्दा कम अडियो भने आउट!</b> ४ वा ५ अडियो भने मात्र पुनः उफाली हत्केलामा समात्नुहोस्—अनि मात्र ऋण जोडिन्छ!"
+            }
+        ];
+
+        function createPlayersForMode(mode) {
+            if (mode === 'ai') {
+                return [
+                    { id: 0, name: 'तपाईं (खेलाडी १)', isAI: false, stage: 1, rin: 0, rounds: 1 },
+                    { id: 1, name: 'कम्प्युटर (AI)', isAI: true, stage: 1, rin: 0, rounds: 1 }
+                ];
+            }
+            const count = parseInt(mode) || 2;
+            const names = ['खेलाडी १', 'खेलाडी २', 'खेलाडी ३'];
+            return Array.from({ length: count }, (_, idx) => ({
+                id: idx,
+                name: names[idx],
+                isAI: false,
+                stage: 1,
+                rin: 0,
+                rounds: 1
+            }));
+        }
+
+        const state = {
+            gameMode: 'ai',
+            players: createPlayersForMode('ai'),
+            currentPlayerIdx: 0,
+            stage: 1,
+            debt: 0,
+            subStep: 0,
+            isAirborne: false,
+            airProgress: 0,
+            airDuration: 2600,
+            pickedThisToss: 0,
+            targetPickThisToss: 1,
+            groundTouchedThisToss: false,
+            kaichePhase: 'ready',
+            chhimarkePhase: 'ready',
+            rinPhase: 'ready',
+            balancedCount: 0,
+            pebbles: [],
+            particles: [],
+            hand: {
+                x: 300,
+                y: 260,
+                targetX: 300,
+                targetY: 260,
+                pose: 'open',
+                actionState: 'idle',
+                poseTimer: 0,
+                grabFlash: 0,
+                caughtVisualTimer: 0,
+                holdingCount: 1,
+                userHovering: false
+            },
+            leftHand: { pulse: 0 },
+            aiTimer: 0,
+            aiStepDone: false,
+            lastTimestamp: 0,
+            overlayAction: 'restart'
+        };
+
+        const pebblePalettes = [
+            { light: '#f5f5f4', mid: '#a8a29e', dark: '#57534e', vein: 'rgba(255,255,255,0.35)' },
+            { light: '#fed7aa', mid: '#c28558', dark: '#7c4a27', vein: 'rgba(255,237,213,0.35)' },
+            { light: '#cbd5e1', mid: '#64748b', dark: '#334155', vein: 'rgba(241,245,249,0.3)' },
+            { light: '#fde68a', mid: '#b48a3e', dark: '#6b4e16', vein: 'rgba(254,243,199,0.35)' },
+            { light: '#fecdd3', mid: '#be6a78', dark: '#6e2c38', vein: 'rgba(255,228,230,0.35)' }
+        ];
+
+        const canvas = document.getElementById('gattiCanvas');
+        const ctx = canvas.getContext('2d');
+
+        function resizeCanvas() {
+            const rect = canvas.parentElement.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            if (state.pebbles.length > 0) {
+                scatterPebbles(false);
+            }
+        }
+        window.addEventListener('resize', resizeCanvas);
+
+        function renderStagePills() {
+            const container = document.getElementById('stage-pills');
+            container.innerHTML = STAGES.map(st => {
+                const isActive = st.id === state.stage;
+                const isDone = st.id < state.stage;
+                let cls = 'px-2.5 py-1 rounded-lg transition cursor-pointer whitespace-nowrap ';
+                if (isActive) {
+                    cls += 'bg-amber-500 text-[#241710] font-extrabold shadow';
+                } else if (isDone) {
+                    cls += 'bg-emerald-800/70 text-emerald-200 border border-emerald-500/40';
+                } else {
+                    cls += 'bg-[#26170e] text-amber-200/60 hover:text-amber-200';
+                }
+                return `<button onclick="jumpToStage(${st.id})" class="${cls}">${st.short}</button>`;
+            }).join('');
+            document.getElementById('stage-select').value = state.stage;
+        }
+
+        let feedbackTimeout = null;
+        function showFeedback(text, type = 'info') {
+            const banner = document.getElementById('feedback-banner');
+            banner.textContent = text;
+            banner.className = 'pointer-events-none absolute top-4 left-1/2 -translate-x-1/2 px-5 py-2 rounded-full font-bold text-xs sm:text-sm shadow-xl transition-opacity duration-200 z-20 whitespace-nowrap ';
+            if (type === 'success') {
+                banner.className += 'bg-emerald-600 text-white border border-emerald-300';
+            } else if (type === 'fail') {
+                banner.className += 'bg-rose-600 text-white border border-rose-300';
+            } else {
+                banner.className += 'bg-amber-500 text-[#241710] border border-amber-200';
+            }
+            banner.style.opacity = '1';
+            clearTimeout(feedbackTimeout);
+            feedbackTimeout = setTimeout(() => {
+                banner.style.opacity = '0';
+            }, 1900);
+        }
+
+        function spawnParticles(x, y, color = '#fbbf24', count = 14) {
+            for (let i = 0; i < count; i++) {
+                const angle = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+                const speed = 1.5 + Math.random() * 3.5;
+                state.particles.push({
+                    x, y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed - 1,
+                    life: 1.0,
+                    color,
+                    size: 3 + Math.random() * 4
+                });
+            }
+        }
+
+        function setHandPose(pose, duration = 450) {
+            state.hand.pose = pose;
+            state.hand.poseTimer = duration;
+            if (['grab', 'cupped_grab', 'slap', 'middle_finger_touch', 'scissor', 'scissor_pinch', 'ghopte_grab', 'flick', 'catching'].includes(pose)) {
+                state.hand.grabFlash = 1.0;
+            }
+        }
+
+        function triggerHandFeedback(x, y, pose = 'grab') {
+            state.hand.targetX = x;
+            state.hand.targetY = y;
+            setHandPose(pose, 420);
+        }
+
+        function changeGameMode(mode) {
+            state.gameMode = mode;
+            resetFullGame();
+        }
+
+        function switchToNextPlayer(reasonText = null) {
+            const nextIdx = (state.currentPlayerIdx + 1) % state.players.length;
+            state.currentPlayerIdx = nextIdx;
+            const nextPlayer = state.players[nextIdx];
+            state.debt = nextPlayer.rin;
+            state.aiTimer = 850;
+            state.aiStepDone = false;
+
+            if (reasonText) {
+                showFeedback(`${reasonText} अब ${nextPlayer.name} को पालो (चरण ${toNepaliNum(nextPlayer.stage)})!`, 'info');
+            } else {
+                showFeedback(`🔄 अब ${nextPlayer.name} को पालो!`, 'info');
+            }
+            setupStage(nextPlayer.stage);
+        }
+
+        function setupStage(stageNum) {
+            state.stage = stageNum;
+            const curPlayer = state.players[state.currentPlayerIdx];
+            if (curPlayer) curPlayer.stage = stageNum;
+
+            state.subStep = 0;
+            state.isAirborne = false;
+            state.airProgress = 0;
+            state.pickedThisToss = 0;
+            state.groundTouchedThisToss = false;
+            state.kaichePhase = 'ready';
+            state.chhimarkePhase = 'ready';
+            state.rinPhase = 'ready';
+            state.balancedCount = 0;
+            state.aiStepDone = false;
+            if (curPlayer && curPlayer.isAI) {
+                state.aiTimer = 750;
+            }
+
+            const rect = canvas.parentElement.getBoundingClientRect();
+            state.hand.targetX = (rect.width || 600) * 0.5;
+            state.hand.targetY = (rect.height || 360) * 0.65;
+            state.hand.pose = 'open';
+            state.hand.actionState = 'idle';
+            state.hand.holdingCount = [5, 6, 7, 9].includes(stageNum) ? 5 : 1;
+
+            scatterPebbles(true);
+            updateStageRequirements();
+            updateUI();
+        }
+
+        function scatterPebbles(resetPositions = true) {
+            const rect = canvas.parentElement.getBoundingClientRect();
+            const w = rect.width || 600;
+            const h = rect.height || 360;
+
+            if (!resetPositions && state.pebbles.length > 0) return;
+
+            const handStartX = w * 0.5;
+            const handStartY = h * 0.58;
+
+            state.pebbles = [];
+            const groundCount = [5, 6, 7, 9].includes(state.stage) ? 0 : 4;
+
+            if (groundCount > 0) {
+                state.hand.targetX = handStartX;
+                state.hand.targetY = handStartY;
+                setHandPose('scatter', 520);
+                playSound('clack');
+            }
+
+            const placed = [];
+            for (let i = 0; i < groundCount; i++) {
+                let px, py, attempts = 0;
+                const minX = state.stage === 8 ? w * 0.42 : w * 0.22;
+                const maxX = w * 0.78;
+                const minY = h * 0.42;
+                const maxY = h * 0.80;
+
+                do {
+                    px = minX + Math.random() * (maxX - minX);
+                    py = minY + Math.random() * (maxY - minY);
+                    attempts++;
+                } while (
+                    attempts < 50 &&
+                    placed.some(p => Math.hypot(p.targetX - px, p.targetY - py) < 56)
+                );
+
+                const pebble = {
+                    id: i,
+                    x: handStartX,
+                    y: handStartY,
+                    targetX: px,
+                    targetY: py,
+                    rx: 19 + Math.random() * 3,
+                    ry: 14 + Math.random() * 3,
+                    angle: Math.random() * Math.PI,
+                    palette: pebblePalettes[i],
+                    picked: false,
+                    passedBridge: false
+                };
+                placed.push(pebble);
+                state.pebbles.push(pebble);
+            }
+        }
+
+        function updateStageRequirements() {
+            const s = state.stage;
+            const curPlayer = state.players[state.currentPlayerIdx];
+            const isAI = curPlayer && curPlayer.isAI;
+            const pBtn = document.getElementById('btn-primary-action');
+            const pText = document.getElementById('primary-btn-text');
+            const sBtn = document.getElementById('btn-secondary-action');
+            const sText = document.getElementById('secondary-btn-text');
+            const sIcon = document.getElementById('secondary-btn-icon');
+
+            sBtn.classList.add('hidden');
+            pBtn.disabled = !!isAI;
+
+            if (isAI) {
+                pText.textContent = `🤖 ${curPlayer.name} खेल्दै हुनुहुन्छ...`;
+                return;
+            }
+
+            if (s === 1) {
+                state.targetPickThisToss = 1;
+                if (!state.isAirborne) pText.textContent = 'गट्टी फाल्नुहोस् (१-१ टिपाइ)';
+                else if (state.pickedThisToss >= 1) pText.textContent = '✊ माथिको गट्टी समात्नुहोस् (Catch)!';
+                else pText.textContent = 'भुइँको १ गट्टी ट्याप गर्नुहोस्!';
+            } else if (s === 2) {
+                state.targetPickThisToss = 2;
+                if (!state.isAirborne) pText.textContent = 'गट्टी फाल्नुहोस् (२-२ सोहोराइ)';
+                else if (state.pickedThisToss >= 2) pText.textContent = '✊ माथिको गट्टी समात्नुहोस् (Catch)!';
+                else pText.textContent = 'भुइँका २ गट्टी सोहोरेर टिप्नुहोस्!';
+            } else if (s === 3) {
+                state.targetPickThisToss = state.subStep === 0 ? 3 : 1;
+                if (!state.isAirborne) {
+                    pText.textContent = state.subStep === 0 ? 'गट्टी फाल्नुहोस् (पहिले ३ सोहोर्ने)' : 'गट्टी फाल्नुहोस् (बाँकी १)';
+                } else if (state.pickedThisToss >= state.targetPickThisToss) {
+                    pText.textContent = '✊ माथिको गट्टी समात्नुहोस् (Catch)!';
+                } else {
+                    pText.textContent = state.subStep === 0 ? 'भुइँका ३ गट्टी एकैचोटि सोहोर्नुहोस्!' : 'बाँकी १ गट्टी टिप्नुहोस्!';
+                }
+            } else if (s === 4) {
+                state.targetPickThisToss = 4;
+                if (!state.isAirborne) pText.textContent = 'गट्टी फाल्नुहोस् (झ्याप्पै ४ सोहोर्ने)';
+                else if (state.pickedThisToss >= 4) pText.textContent = '✊ माथिको गट्टी समात्नुहोस् (Catch)!';
+                else pText.textContent = 'चारवटै गट्टी एकैमुठीमा सोहोर्नुहोस्!';
+            } else if (s === 5) {
+                state.targetPickThisToss = 0;
+                if (!state.isAirborne) {
+                    pText.textContent = '🖐️ ५ गट्टी हत्केलामा लिई १ फाल्नुहोस्';
+                } else if (state.groundTouchedThisToss) {
+                    pText.textContent = '✊ माथिको गट्टी समात्नुहोस् (Catch)!';
+                } else {
+                    pText.textContent = '👇 पहिले माझी औँलाले भुइँ छुनुहोस्!';
+                    sBtn.classList.remove('hidden');
+                    sIcon.textContent = '🖕';
+                    sText.textContent = 'माझी औँलाले भुइँ छुनुहोस्!';
+                }
+            } else if (s === 6) {
+                state.targetPickThisToss = 0;
+                if (state.kaichePhase === 'ready') {
+                    pText.textContent = '🖐️ ५ गट्टी हत्केलाबाट माथि फाल्नुहोस्';
+                } else if (state.kaichePhase === 'back_air') {
+                    pText.textContent = '🤚 हातको ढाड/औँलामाथि थाप्नुहोस्!';
+                } else if (state.kaichePhase === 'back_balanced') {
+                    pText.textContent = '✌️ अडिएको १ गट्टी दुई औँलाले च्याप्नुहोस्!';
+                } else if (state.kaichePhase === 'pinched') {
+                    pText.textContent = '🖐️ हत्केला माथि पारेर च्यापेको गट्टी उफाल्नुहोस्!';
+                } else if (state.kaichePhase === 'final_toss') {
+                    pText.textContent = '✊ माथिको गट्टी झ्याप्प समात्नुहोस् (Catch)!';
+                }
+            } else if (s === 7) {
+                state.targetPickThisToss = 0;
+                if (state.chhimarkePhase === 'ready') {
+                    pText.textContent = '🖐️ ५ गट्टी माथि फाल्नुहोस् (छिमर्के)';
+                } else if (state.chhimarkePhase === 'back_air') {
+                    pText.textContent = '🤚 हातको ढाडमा अड्याउनुहोस्!';
+                } else if (state.chhimarkePhase === 'back_balanced') {
+                    pText.textContent = `🔄 ढाडका ${toNepaliNum(state.balancedCount)} गट्टी पुनः उफाल्नुहोस्!`;
+                } else if (state.chhimarkePhase === 'ghopte_air') {
+                    pText.textContent = '✊ हत्केला घोप्टो पारेर झ्याप्प पकड्नुहोस्!';
+                }
+            } else if (s === 8) {
+                state.targetPickThisToss = 1;
+                const allPassed = state.pebbles.every(p => p.passedBridge);
+                if (allPassed) {
+                    pText.textContent = '🐎 आमा गट्टी पनि पुलबाट तान्नुहोस्!';
+                } else if (!state.isAirborne) {
+                    pText.textContent = '🐎 आमा गट्टी माथि फाल्नुहोस्';
+                } else if (state.pickedThisToss >= 1) {
+                    pText.textContent = '✊ माथिको आमा गट्टी समात्नुहोस् (Catch)!';
+                } else {
+                    pText.textContent = 'बच्चा गट्टी ट्याप गरी पुल छिराउनुहोस्!';
+                }
+            } else if (s === 9) {
+                state.targetPickThisToss = 0;
+                if (state.rinPhase === 'ready') {
+                    pText.textContent = '🖐️ ५ गट्टी हत्केलाबाट माथि फाल्नुहोस्';
+                } else if (state.rinPhase === 'back_air') {
+                    pText.textContent = '🤚 हातको ढाडमा थाप्नुहोस् (४ वा ५ चाहिन्छ)!';
+                } else if (state.rinPhase === 'back_balanced') {
+                    pText.textContent = `🔄 ढाडका ${toNepaliNum(state.balancedCount)} गट्टी पुनः माथि फाल्नुहोस्!`;
+                } else if (state.rinPhase === 'catch_air') {
+                    pText.textContent = '🤲 हत्केलामा ४ वा ५ वटै गट्टी समात्नुहोस्!';
+                }
+            }
+        }
+
+        function triggerPrimaryAction(fromAI = false) {
+            const curPlayer = state.players[state.currentPlayerIdx];
+            if (!fromAI && curPlayer && curPlayer.isAI) return;
+            initAudio();
+
+            const s = state.stage;
+            const rect = canvas.parentElement.getBoundingClientRect();
+            const cx = rect.width * 0.5;
+
+            if ([1, 2, 3, 4].includes(s)) {
+                if (!state.isAirborne) {
+                    startToss();
+                } else if (state.pickedThisToss >= state.targetPickThisToss) {
+                    finishSingleTossSuccess();
+                } else {
+                    showFeedback(`पहिले भुइँका ${toNepaliNum(state.targetPickThisToss)} गट्टी ट्याप गरी टिप्नुहोस्!`, 'info');
+                }
+                return;
+            }
+
+            if (s === 5) {
+                if (!state.isAirborne) {
+                    startToss();
+                } else if (state.groundTouchedThisToss) {
+                    finishSingleTossSuccess();
+                } else {
+                    triggerSecondaryAction(fromAI);
+                }
+                return;
+            }
+
+            if (s === 6) {
+                if (state.kaichePhase === 'ready') {
+                    state.kaichePhase = 'back_air';
+                    startToss(2700);
+                } else if (state.kaichePhase === 'back_air') {
+                    state.isAirborne = false;
+                    const accuracy = 1 - Math.min(1, Math.abs(state.airProgress - 0.58) * 1.9);
+                    const caught = Math.max(1, Math.min(5, Math.round(accuracy * 5)));
+                    state.balancedCount = caught;
+                    state.kaichePhase = 'back_balanced';
+                    state.hand.targetX = cx;
+                    state.hand.targetY = rect.height * 0.62;
+                    setHandPose('back', 99999);
+                    playSound('clack');
+                    spawnParticles(cx, rect.height * 0.60, '#fbbf24', 16);
+                    showFeedback(`🤚 ढाड/औँलामाथि ${toNepaliNum(caught)} गट्टी अडियो! अब १ गट्टी दुई औँलाले च्याप्नुहोस्!`, 'success');
+                    updateStageRequirements();
+                    updateUI();
+                } else if (state.kaichePhase === 'back_balanced') {
+                    state.kaichePhase = 'pinched';
+                    setHandPose('scissor_pinch', 99999);
+                    playSound('clack');
+                    spawnParticles(cx, rect.height * 0.45, '#fbbf24', 14);
+                    showFeedback('✌️ कैँचीले १ गट्टी च्यापियो! अब हत्केला माथि पारेर उफाल्नुहोस्!', 'success');
+                    updateStageRequirements();
+                } else if (state.kaichePhase === 'pinched') {
+                    state.kaichePhase = 'final_toss';
+                    state.hand.pose = 'open';
+                    state.hand.poseTimer = 0;
+                    startToss(2500);
+                } else if (state.kaichePhase === 'final_toss') {
+                    state.isAirborne = false;
+                    if (state.airProgress >= 0.32 && state.airProgress <= 0.90) {
+                        state.kaichePhase = 'ready';
+                        setHandPose('catching', 480);
+                        playSound('success');
+                        spawnParticles(cx, rect.height * 0.46, '#34d399', 22);
+                        showFeedback('🎉 चरण ६ (कैँचे) पूरा भयो! अब छिमर्के!', 'success');
+                        completeCurrentStage();
+                    } else {
+                        state.kaichePhase = 'ready';
+                        handleFoul('कैँचेको गट्टी समात्न सकिएन');
+                    }
+                }
+                return;
+            }
+
+            if (s === 7) {
+                if (state.chhimarkePhase === 'ready') {
+                    state.chhimarkePhase = 'back_air';
+                    startToss(2700);
+                } else if (state.chhimarkePhase === 'back_air') {
+                    state.isAirborne = false;
+                    const accuracy = 1 - Math.min(1, Math.abs(state.airProgress - 0.58) * 1.9);
+                    const caught = Math.max(1, Math.min(5, Math.round(accuracy * 5)));
+                    state.balancedCount = caught;
+                    state.chhimarkePhase = 'back_balanced';
+                    state.hand.targetX = cx;
+                    state.hand.targetY = rect.height * 0.62;
+                    setHandPose('back', 99999);
+                    playSound('clack');
+                    spawnParticles(cx, rect.height * 0.60, '#fbbf24', 16);
+                    showFeedback(`🤚 ढाडमा ${toNepaliNum(caught)} गट्टी अडियो! अब पुनः उफालेर घोप्टो पकड्नुहोस्!`, 'success');
+                    updateStageRequirements();
+                    updateUI();
+                } else if (state.chhimarkePhase === 'back_balanced') {
+                    state.chhimarkePhase = 'ghopte_air';
+                    state.hand.pose = 'open';
+                    state.hand.poseTimer = 0;
+                    startToss(2500);
+                } else if (state.chhimarkePhase === 'ghopte_air') {
+                    state.isAirborne = false;
+                    if (state.airProgress >= 0.34 && state.airProgress <= 0.88) {
+                        state.chhimarkePhase = 'ready';
+                        setHandPose('ghopte_grab', 500);
+                        playSound('success');
+                        spawnParticles(cx, rect.height * 0.46, '#34d399', 22);
+                        showFeedback('🎉 चरण ७ (छिमर्के) पूरा भयो! अब घोडे (पुल छिराउने)!', 'success');
+                        completeCurrentStage();
+                    } else {
+                        state.chhimarkePhase = 'ready';
+                        handleFoul('घोप्टो पारेर गट्टी समात्न सकिएन');
+                    }
+                }
+                return;
+            }
+
+            if (s === 8) {
+                const allPassed = state.pebbles.every(p => p.passedBridge);
+                if (allPassed) {
+                    state.leftHand.pulse = 1.0;
+                    playSound('success');
+                    spawnParticles(rect.width * 0.24, rect.height * 0.56, '#34d399', 24);
+                    showFeedback('🎉 चरण ८ (घोडे) पूरा भयो! अब अन्तिम चरण ९ (ऋण)!', 'success');
+                    completeCurrentStage();
+                } else if (!state.isAirborne) {
+                    startToss();
+                } else if (state.pickedThisToss >= 1) {
+                    finishSingleTossSuccess();
+                } else {
+                    showFeedback('बच्चा गट्टी ट्याप गरी पुलमुनिबाट छिराउनुहोस्!', 'info');
+                }
+                return;
+            }
+
+            if (s === 9) {
+                if (state.rinPhase === 'ready') {
+                    state.rinPhase = 'back_air';
+                    startToss(2700);
+                } else if (state.rinPhase === 'back_air') {
+                    state.isAirborne = false;
+                    const accuracy = 1 - Math.min(1, Math.abs(state.airProgress - 0.58) * 1.9);
+                    const caughtOnBack = Math.max(0, Math.min(5, Math.round(accuracy * 5)));
+                    state.balancedCount = caughtOnBack;
+
+                    if (caughtOnBack <= 3) {
+                        state.rinPhase = 'ready';
+                        handleFoul(`ढाडमा ${toNepaliNum(caughtOnBack)} मात्र अडियो (४ वा ५ चाहिन्छ)`);
+                        return;
+                    }
+
+                    state.rinPhase = 'back_balanced';
+                    state.hand.targetX = cx;
+                    state.hand.targetY = rect.height * 0.62;
+                    setHandPose('back', 99999);
+                    playSound('clack');
+                    spawnParticles(cx, rect.height * 0.60, '#fbbf24', 18);
+                    showFeedback(`🤚 स्याबास! ढाडमा ${toNepaliNum(caughtOnBack)} गट्टी अडियो! अब पुनः माथि फालेर हत्केलामा समात्नुहोस्!`, 'success');
+                    updateStageRequirements();
+                    updateUI();
+                } else if (state.rinPhase === 'back_balanced') {
+                    state.rinPhase = 'catch_air';
+                    state.hand.pose = 'open';
+                    state.hand.poseTimer = 0;
+                    startToss(2600);
+                } else if (state.rinPhase === 'catch_air') {
+                    state.isAirborne = false;
+                    if (state.airProgress >= 0.34 && state.airProgress <= 0.88) {
+                        const finalCaught = state.balancedCount;
+                        const curPlayer = state.players[state.currentPlayerIdx];
+                        curPlayer.rin += finalCaught;
+                        curPlayer.rounds += 1;
+                        state.debt = curPlayer.rin;
+                        state.rinPhase = 'ready';
+
+                        state.hand.targetX = cx;
+                        state.hand.targetY = rect.height * 0.46;
+                        setHandPose('catching', 550);
+                        state.hand.holdingCount = finalCaught;
+                        playSound('success');
+                        spawnParticles(cx, rect.height * 0.46, '#34d399', 26);
+                        showFeedback(`🎉 गजब ऋण! हत्केलामा ${toNepaliNum(finalCaught)} वटै गट्टी समातियो—${toNepaliNum(finalCaught)} ऋण जोडियो! अब फेरि चरण १ बाट सुरु!`, 'success');
+                        updateUI();
+                        setTimeout(() => {
+                            setupStage(1);
+                        }, 1350);
+                    } else {
+                        state.rinPhase = 'ready';
+                        handleFoul('पुनः उफालेर हत्केलामा ४ वा ५ गट्टी समात्न सकिएन');
+                    }
+                }
+            }
+        }
+
+        function triggerSecondaryAction(fromAI = false) {
+            const curPlayer = state.players[state.currentPlayerIdx];
+            if (!fromAI && curPlayer && curPlayer.isAI) return;
+            if (state.stage === 5 && state.isAirborne && !state.groundTouchedThisToss) {
+                const rect = canvas.parentElement.getBoundingClientRect();
+                const tx = rect.width * 0.5;
+                const ty = rect.height * 0.72;
+                state.groundTouchedThisToss = true;
+                playSound('ground');
+                triggerHandFeedback(tx, ty, 'middle_finger_touch');
+                spawnParticles(tx, ty, '#fde047', 16);
+                showFeedback('🖕 माझी औँलाले भुइँ छोइयो! अब माथिको गट्टी समात्नुहोस्!', 'success');
+                updateStageRequirements();
+            }
+        }
+
+        function startToss(customDuration = null) {
+            state.isAirborne = true;
+            state.airProgress = 0;
+            state.airDuration = customDuration || (state.stage === 8 ? 2850 : 2550);
+            state.pickedThisToss = 0;
+            state.groundTouchedThisToss = false;
+            state.aiStepDone = false;
+            state.hand.actionState = 'idle';
+            state.hand.userHovering = false;
+            state.hand.holdingCount = 0;
+            const rect = canvas.parentElement.getBoundingClientRect();
+            state.hand.targetX = rect.width * 0.5;
+            state.hand.targetY = rect.height * 0.62;
+            setHandPose('toss', 320);
+            playSound('toss');
+            updateStageRequirements();
+            updateUI();
+        }
+
+        canvas.addEventListener('pointerdown', (e) => {
+            const curPlayer = state.players[state.currentPlayerIdx];
+            if (curPlayer && curPlayer.isAI) return;
+
+            initAudio();
+            const rect = canvas.getBoundingClientRect();
+            const clickX = e.clientX - rect.left;
+            const clickY = e.clientY - rect.top;
+
+            if (!state.isAirborne || [6, 7, 9].includes(state.stage)) {
+                triggerPrimaryAction();
+                return;
+            }
+
+            const readyToCatch =
+                ([1, 2, 3, 4].includes(state.stage) && state.pickedThisToss >= state.targetPickThisToss) ||
+                (state.stage === 5 && state.groundTouchedThisToss) ||
+                (state.stage === 8 && state.pickedThisToss >= 1);
+
+            if (readyToCatch) {
+                finishSingleTossSuccess();
+                return;
+            }
+
+            if (state.stage === 5) {
+                if (!state.groundTouchedThisToss) {
+                    state.groundTouchedThisToss = true;
+                    playSound('ground');
+                    triggerHandFeedback(clickX, clickY, 'middle_finger_touch');
+                    spawnParticles(clickX, clickY, '#fde047', 16);
+                    showFeedback('🖕 माझी औँलाले भुइँ छोइयो! अब माथिको गट्टी समात्नुहोस्!', 'success');
+                    updateStageRequirements();
+                }
+                return;
+            }
+
+            let closest = null;
+            let minDist = 58;
+            for (const p of state.pebbles) {
+                if (p.picked || (state.stage === 8 && p.passedBridge)) continue;
+                const d = Math.hypot(p.x - clickX, p.y - clickY);
+                if (d < minDist) {
+                    minDist = d;
+                    closest = p;
+                }
+            }
+
+            if (!closest) return;
+
+            if (state.stage === 8) {
+                closest.passedBridge = true;
+                closest.targetX = rect.width * 0.16;
+                closest.targetY = rect.height * 0.62 + (state.subStep - 1.5) * 20;
+                state.pickedThisToss = 1;
+                state.leftHand.pulse = 1.0;
+                playSound('clack');
+                triggerHandFeedback(closest.x, closest.y, 'flick');
+                spawnParticles(rect.width * 0.22, rect.height * 0.58, '#38bdf8', 14);
+                showFeedback(`🐎 बच्चा गट्टी (${toNepaliNum(state.subStep + 1)}/४) पुल पार भयो! अब आमा समात्नुहोस्!`, 'success');
+                updateStageRequirements();
+                return;
+            }
+
+            const remainingNeeded = state.targetPickThisToss - state.pickedThisToss;
+            if (remainingNeeded <= 0) return;
+
+            const available = state.pebbles.filter(p => !p.picked && p !== closest);
+            available.sort((a, b) => Math.hypot(a.x - closest.x, a.y - closest.y) - Math.hypot(b.x - closest.x, b.y - closest.y));
+            const toGrab = [closest, ...available.slice(0, remainingNeeded - 1)];
+
+            const grabPose = toGrab.length > 1 ? 'cupped_grab' : 'grab';
+            toGrab.forEach(p => {
+                p.picked = true;
+                spawnParticles(p.x, p.y, '#fde047', 10);
+            });
+
+            state.pickedThisToss += toGrab.length;
+            state.hand.holdingCount += toGrab.length;
+            playSound('clack');
+            triggerHandFeedback(closest.x, closest.y, grabPose);
+            updateStageRequirements();
+
+            if (toGrab.length > 1) {
+                showFeedback(`✊ हत्केला खुम्च्याएर ${toNepaliNum(toGrab.length)} वटै सोहोरियो! अब माथिको गट्टी समात्नुहोस्!`, 'success');
+            } else {
+                showFeedback('✊ १ गट्टी टिपियो! अब माथिको गट्टी समात्नुहोस्!', 'success');
+            }
+        });
+
+        canvas.addEventListener('pointermove', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const mx = e.clientX - rect.left;
+            const my = e.clientY - rect.top;
+            if (state.hand.poseTimer <= 0 && !['back', 'scissor_pinch'].includes(state.hand.pose)) {
+                state.hand.userHovering = true;
+                state.hand.targetX = mx;
+                state.hand.targetY = my;
+            }
+        });
+
+        function finishSingleTossSuccess() {
+            const rect = canvas.parentElement.getBoundingClientRect();
+            const catchX = rect.width * 0.5;
+            const catchY = rect.height * 0.45;
+
+            state.isAirborne = false;
+            state.airProgress = 0;
+            state.subStep++;
+            playSound('success');
+
+            state.hand.targetX = catchX;
+            state.hand.targetY = catchY;
+            state.hand.holdingCount += 1;
+            state.hand.caughtVisualTimer = 460;
+            setHandPose('catching', 420);
+            spawnParticles(catchX, catchY, '#fde047', 16);
+
+            const s = state.stage;
+            let stageCompleted = false;
+
+            if (s === 1 && state.subStep >= 4) {
+                stageCompleted = true;
+                showFeedback('🎉 चरण १ (एक-एके) पूरा भयो! अब दुई-दुई!', 'success');
+            } else if (s === 2 && state.subStep >= 2) {
+                stageCompleted = true;
+                showFeedback('🎉 चरण २ (दुई-दुई) पूरा भयो! अब तिन-एके!', 'success');
+            } else if (s === 3 && state.subStep >= 2) {
+                stageCompleted = true;
+                showFeedback('🎉 चरण ३ (तिन-एके) पूरा भयो! अब चारै!', 'success');
+            } else if (s === 4) {
+                stageCompleted = true;
+                showFeedback('🎉 चरण ४ (चारै) पूरा भयो! अब नुन चटाई!', 'success');
+            } else if (s === 5 && state.subStep >= 2) {
+                stageCompleted = true;
+                showFeedback('🎉 चरण ५ (नुन चटाई) पूरा भयो! अब कैँचे!', 'success');
+            } else if (s === 8) {
+                const allPassed = state.pebbles.every(p => p.passedBridge);
+                if (allPassed) {
+                    showFeedback('🐎 चारै बच्चा पुल पार भए! अब आमा गट्टी पनि पुलबाट तान्नुहोस्!', 'success');
+                }
+            }
+
+            if (stageCompleted) {
+                completeCurrentStage();
+            } else {
+                updateStageRequirements();
+                updateUI();
+            }
+        }
+
+        function handleFoul(reason) {
+            state.isAirborne = false;
+            state.airProgress = 0;
+            state.hand.pose = 'open';
+            state.hand.poseTimer = 0;
+            playSound('fail');
+
+            const curPlayer = state.players[state.currentPlayerIdx];
+            curPlayer.stage = state.stage;
+            switchToNextPlayer(`❌ ${curPlayer.name} आउट (${reason})!`);
+        }
+
+        function completeCurrentStage() {
+            if (state.stage < 9) {
+                const nextStage = state.stage + 1;
+                setTimeout(() => setupStage(nextStage), 900);
+            } else {
+                setupStage(1);
+            }
+        }
+
+        function handleOverlayAction() {
+            document.getElementById('overlay-screen').classList.add('hidden');
+            resetFullGame();
+        }
+
+        function jumpToStage(stageNum) {
+            document.getElementById('overlay-screen').classList.add('hidden');
+            setupStage(stageNum);
+        }
+
+        function resetFullGame() {
+            document.getElementById('overlay-screen').classList.add('hidden');
+            state.players = createPlayersForMode(state.gameMode);
+            state.currentPlayerIdx = 0;
+            state.debt = 0;
+            setupStage(1);
+        }
+
+        function openRulesModal() {
+            document.getElementById('rules-modal').classList.remove('hidden');
+        }
+
+        function closeRulesModal() {
+            document.getElementById('rules-modal').classList.add('hidden');
+        }
+
+        function updateUI() {
+            const curPlayer = state.players[state.currentPlayerIdx] || { name: 'खेलाडी १', rin: 0, rounds: 1 };
+            const stageObj = STAGES[state.stage - 1] || STAGES[0];
+
+            document.getElementById('hud-player').textContent = curPlayer.name;
+            document.getElementById('hud-stage').textContent = `${toNepaliNum(state.stage)} / ९`;
+            document.getElementById('hud-debt').textContent = toNepaliNum(curPlayer.rin);
+            document.getElementById('hud-round').textContent = `चक्र ${toNepaliNum(curPlayer.rounds)}`;
+
+            document.getElementById('stage-badge').textContent = `चरण ${toNepaliNum(state.stage)}: ${stageObj.name}`;
+            document.getElementById('stage-subtitle').textContent = `(${stageObj.roman})`;
+            document.getElementById('stage-instruction').innerHTML = stageObj.instruction;
+
+            const subEl = document.getElementById('substep-indicator');
+            if (state.stage === 1) subEl.textContent = `बाँकी टिपाइ: ${toNepaliNum(4 - state.subStep)} / ४`;
+            else if (state.stage === 2) subEl.textContent = `बाँकी जोडी: ${toNepaliNum(2 - state.subStep)} / २`;
+            else if (state.stage === 3) subEl.textContent = state.subStep === 0 ? 'पहिलो: ३ सोहोर्ने' : 'दोस्रो: १ टिप्ने';
+            else if (state.stage === 4) subEl.textContent = 'एकैमुठीमा ४ सोहोर्ने';
+            else if (state.stage === 5) subEl.textContent = `नुन चटाई: ${toNepaliNum(state.subStep)} / २`;
+            else if (state.stage === 6) subEl.textContent = 'कैँचे कला';
+            else if (state.stage === 7) subEl.textContent = 'छिमर्के (ढाड + घोप्टो)';
+            else if (state.stage === 8) {
+                const passed = state.pebbles.filter(p => p.passedBridge).length;
+                subEl.textContent = `पुल पार: ${toNepaliNum(passed)} / ४`;
+            } else {
+                subEl.textContent = `ढाडमा अडिएको ऋण: ${toNepaliNum(state.balancedCount)}`;
+            }
+
+            const strip = document.getElementById('players-strip');
+            strip.className = `mt-2 grid grid-cols-${state.players.length} gap-2 text-xs`;
+            strip.innerHTML = state.players.map((p, idx) => {
+                const active = idx === state.currentPlayerIdx;
+                return `
+                    <div class="px-3 py-1.5 rounded-xl border flex items-center justify-between ${active ? 'bg-amber-950/90 border-amber-400 shadow' : 'bg-[#291910]/80 border-[#5e3d25] opacity-80'}">
+                        <span class="font-bold ${active ? 'text-amber-300' : 'text-amber-100/80'}">${active ? '👉 ' : ''}${p.name}</span>
+                        <span class="text-amber-200/80">चरण: <b>${toNepaliNum(p.stage)}</b> | ऋण: <b class="text-rose-400">${toNepaliNum(p.rin)}</b></span>
+                    </div>
+                `;
+            }).join('');
+
+            renderStagePills();
+        }
+
+        function updateAIPlayer(dt) {
+            const curPlayer = state.players[state.currentPlayerIdx];
+            if (!curPlayer || !curPlayer.isAI) return;
+
+            const rect = canvas.parentElement.getBoundingClientRect();
+            const w = rect.width || 600;
+            const h = rect.height || 360;
+
+            if (!state.isAirborne) {
+                state.aiTimer -= dt;
+                if (state.aiTimer <= 0) {
+                    state.aiTimer = 850;
+                    triggerPrimaryAction(true);
+                }
+                return;
+            }
+
+            if (!state.aiStepDone && state.airProgress >= 0.44) {
+                state.aiStepDone = true;
+
+                // कम्प्युटरको प्राकृतिक गल्ती दर (~१४%)
+                if (Math.random() < 0.14) return;
+
+                if ([1, 2, 3, 4].includes(state.stage)) {
+                    const available = state.pebbles.filter(p => !p.picked);
+                    const requiredThisToss =
+                        state.stage === 1 ? 1 :
+                        state.stage === 2 ? 2 :
+                        state.stage === 3 ? (state.subStep === 0 ? 3 : 1) : 4;
+                    const needCount = Math.min(requiredThisToss - state.pickedThisToss, available.length);
+                    if (needCount > 0) {
+                        const target = available[0];
+                        const sortedByDist = [...available].sort((a, b) =>
+                            Math.hypot(a.x - target.x, a.y - target.y) - Math.hypot(b.x - target.x, b.y - target.y)
+                        );
+                        const toGrab = sortedByDist.slice(0, needCount);
+                        toGrab.forEach(p => {
+                            p.picked = true;
+                            spawnParticles(p.x, p.y, '#fde047', 10);
+                        });
+                        state.pickedThisToss += toGrab.length;
+                        state.hand.holdingCount += toGrab.length;
+                        playSound('clack');
+                        triggerHandFeedback(target.x, target.y, toGrab.length > 1 ? 'cupped_grab' : 'grab');
+                        if (state.stage === 2) showFeedback(`🤖 ${curPlayer.name} ले एकैचोटि २ गट्टी सोहोर्‍यो!`, 'info');
+                        else if (state.stage === 3) showFeedback(state.subStep === 0 ? `🤖 ${curPlayer.name} ले पहिले ३ गट्टी एकैचोटि सोहोर्‍यो!` : `🤖 ${curPlayer.name} ले बाँकी १ गट्टी टिप्यो!`, 'info');
+                        else if (state.stage === 4) showFeedback(`🤖 ${curPlayer.name} ले एकैचोटि ४ वटै गट्टी सोहोर्‍यो!`, 'info');
+                        else showFeedback(`🤖 ${curPlayer.name} ले १ गट्टी टिप्यो!`, 'info');
+                        updateStageRequirements();
+                    }
+                } else if (state.stage === 5) {
+                    triggerSecondaryAction(true);
+                } else if (state.stage === 8) {
+                    const nextPebble = state.pebbles.find(p => !p.passedBridge);
+                    if (nextPebble) {
+                        nextPebble.passedBridge = true;
+                        nextPebble.targetX = w * 0.16;
+                        nextPebble.targetY = h * 0.62 + (state.subStep - 1.5) * 20;
+                        state.pickedThisToss = 1;
+                        state.leftHand.pulse = 1.0;
+                        playSound('clack');
+                        triggerHandFeedback(nextPebble.x, nextPebble.y, 'flick');
+                    }
+                } else if ([6, 7, 9].includes(state.stage)) {
+                    triggerPrimaryAction(true);
+                }
+            }
+
+            if (state.aiStepDone && state.airProgress >= 0.72 && [1, 2, 3, 4, 5, 8].includes(state.stage)) {
+                finishSingleTossSuccess();
+            }
+        }
+
+        function updatePhysics(dt) {
+            updateAIPlayer(dt);
+
+            for (const p of state.pebbles) {
+                p.x += (p.targetX - p.x) * 0.18;
+                p.y += (p.targetY - p.y) * 0.18;
+            }
+
+            if (state.isAirborne) {
+                state.airProgress += dt / state.airDuration;
+                if (state.airProgress >= 1.0) {
+                    state.airProgress = 1.0;
+                    handleFoul('माथिको गट्टी भुइँमा खस्यो!');
+                }
+            }
+
+            state.hand.x += (state.hand.targetX - state.hand.x) * 0.22;
+            state.hand.y += (state.hand.targetY - state.hand.y) * 0.22;
+
+            if (state.hand.poseTimer > 0) {
+                state.hand.poseTimer -= dt;
+                if (state.hand.poseTimer <= 0 && !['back', 'scissor_pinch'].includes(state.hand.pose)) {
+                    state.hand.pose = 'open';
+                }
+            }
+            if (state.hand.grabFlash > 0) state.hand.grabFlash = Math.max(0, state.hand.grabFlash - dt * 0.003);
+            if (state.hand.caughtVisualTimer > 0) state.hand.caughtVisualTimer = Math.max(0, state.hand.caughtVisualTimer - dt);
+            if (state.leftHand.pulse > 0) state.leftHand.pulse = Math.max(0, state.leftHand.pulse - dt * 0.003);
+
+            for (let i = state.particles.length - 1; i >= 0; i--) {
+                const pt = state.particles[i];
+                pt.x += pt.vx;
+                pt.y += pt.vy;
+                pt.vy += 0.08;
+                pt.life -= dt * 0.0022;
+                if (pt.life <= 0) state.particles.splice(i, 1);
+            }
+        }
+
+        function drawPebble(x, y, rx, ry, angle, palette, isMother = false) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(angle);
+
+            ctx.fillStyle = 'rgba(28, 16, 8, 0.35)';
+            ctx.beginPath();
+            ctx.ellipse(3, 5, rx, ry, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            const grad = ctx.createRadialGradient(-rx * 0.3, -ry * 0.3, 2, 0, 0, rx * 1.1);
+            grad.addColorStop(0, palette.light);
+            grad.addColorStop(0.55, palette.mid);
+            grad.addColorStop(1, palette.dark);
+
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = isMother ? '#fbbf24' : 'rgba(30, 20, 12, 0.45)';
+            ctx.lineWidth = isMother ? 2.2 : 1.2;
+            ctx.stroke();
+
+            ctx.fillStyle = palette.vein;
+            ctx.beginPath();
+            ctx.ellipse(-rx * 0.28, -ry * 0.25, rx * 0.35, ry * 0.2, -0.3, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.restore();
+        }
+
+        function drawLeftHandBridge(w, h) {
+            if (state.stage !== 8) return;
+            const bx = w * 0.24;
+            const by = h * 0.58;
+            const pulse = state.leftHand.pulse * 6;
+
+            ctx.save();
+            ctx.translate(bx, by);
+
+            ctx.fillStyle = 'rgba(25, 14, 7, 0.35)';
+            ctx.beginPath();
+            ctx.ellipse(0, 18, 42, 12, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = '#d99b66';
+            ctx.lineWidth = 15 + pulse * 0.4;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(-28, 14);
+            ctx.quadraticCurveTo(0, -42 - pulse, 28, 14);
+            ctx.stroke();
+
+            ctx.strokeStyle = '#8c5327';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            ctx.fillStyle = '#fde68a';
+            ctx.font = 'bold 12px "Noto Sans Devanagari", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('पुल (ढोका)', 0, -36);
+
+            ctx.restore();
+        }
+
+        function drawRightHand() {
+            const { x, y, pose, grabFlash, holdingCount } = state.hand;
+            const isBack = ['back', 'scissor_pinch', 'ghopte_grab', 'scatter'].includes(pose);
+            const isCupped = ['grab', 'cupped_grab', 'catching'].includes(pose);
+
+            ctx.save();
+            ctx.translate(x, y);
+
+            if (grabFlash > 0) {
+                ctx.fillStyle = `rgba(251, 191, 36, ${grabFlash * 0.32})`;
+                ctx.beginPath();
+                ctx.arc(0, -10, 56, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            const skinGrad = ctx.createLinearGradient(-25, -40, 25, 65);
+            skinGrad.addColorStop(0, isBack ? '#d49562' : '#eab686');
+            skinGrad.addColorStop(1, '#b87644');
+
+            ctx.fillStyle = skinGrad;
+            ctx.strokeStyle = '#7c4722';
+            ctx.lineWidth = 1.8;
+
+            ctx.beginPath();
+            ctx.roundRect(-18, 16, 36, 54, 12);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.strokeStyle = '#dc2626';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(-18, 34);
+            ctx.lineTo(18, 34);
+            ctx.stroke();
+            ctx.strokeStyle = '#facc15';
+            ctx.lineWidth = 1.5;
+            ctx.setLineDash([4, 4]);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            ctx.fillStyle = skinGrad;
+            ctx.strokeStyle = '#7c4722';
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, isCupped ? 24 : 27, isCupped ? 22 : 26, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            const fingerAngles = [-0.55, -0.25, 0, 0.25, 0.52];
+            const fingerBaseLengths = [24, 34, 38, 34, 26];
+
+            for (let i = 0; i < 5; i++) {
+                let len = fingerBaseLengths[i];
+                let ang = fingerAngles[i];
+
+                if (pose === 'middle_finger_touch') {
+                    len = i === 2 ? 44 : 13;
+                } else if (pose === 'scissor' || pose === 'scissor_pinch') {
+                    if (i === 1) { ang = -0.34; len = 38; }
+                    else if (i === 2) { ang = 0.34; len = 40; }
+                    else len = 14;
+                } else if (isCupped) {
+                    len = fingerBaseLengths[i] * 0.45;
+                }
+
+                ctx.save();
+                ctx.rotate(ang);
+                ctx.fillStyle = skinGrad;
+                ctx.beginPath();
+                ctx.roundRect(-5, -18 - len, 10, len, 5);
+                ctx.fill();
+                ctx.stroke();
+
+                if (isBack) {
+                    ctx.fillStyle = 'rgba(255, 241, 230, 0.75)';
+                    ctx.beginPath();
+                    ctx.ellipse(0, -18 - len + 4, 3.2, 4, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.restore();
+            }
+
+            if (pose === 'back' || pose === 'scissor_pinch') {
+                const count = pose === 'scissor_pinch' ? Math.max(1, state.balancedCount - 1) : state.balancedCount;
+                for (let k = 0; k < count; k++) {
+                    const ox = (k - (count - 1) / 2) * 14;
+                    drawPebble(ox, -12, 11, 8, 0.2 * k, pebblePalettes[k % 5]);
+                }
+                if (pose === 'scissor_pinch') {
+                    drawPebble(0, -44, 12, 9, 0.1, pebblePalettes[4], true);
+                }
+            } else if (!state.isAirborne && holdingCount > 0) {
+                const showCount = Math.min(5, holdingCount);
+                for (let k = 0; k < showCount; k++) {
+                    const ang = (k / showCount) * Math.PI * 2;
+                    const ox = showCount === 1 ? 0 : Math.cos(ang) * 9;
+                    const oy = showCount === 1 ? -4 : Math.sin(ang) * 7 - 4;
+                    drawPebble(ox, oy, 11, 8, 0.3 * k, pebblePalettes[k % 5]);
+                }
+            }
+
+            ctx.restore();
+        }
+
+        function drawTimingBar(w, h) {
+            const showBar =
+                (state.stage === 6 && ['back_air', 'final_toss'].includes(state.kaichePhase) && state.isAirborne) ||
+                (state.stage === 7 && ['back_air', 'ghopte_air'].includes(state.chhimarkePhase) && state.isAirborne) ||
+                (state.stage === 9 && ['back_air', 'catch_air'].includes(state.rinPhase) && state.isAirborne);
+
+            if (!showBar) return;
+
+            const barW = Math.min(280, w * 0.65);
+            const barH = 14;
+            const bx = (w - barW) / 2;
+            const by = 24;
+
+            ctx.save();
+            ctx.fillStyle = 'rgba(30, 18, 10, 0.8)';
+            ctx.beginPath();
+            ctx.roundRect(bx, by, barW, barH, 7);
+            ctx.fill();
+
+            ctx.fillStyle = '#10b981';
+            ctx.beginPath();
+            ctx.roundRect(bx + barW * 0.36, by + 2, barW * 0.48, barH - 4, 5);
+            ctx.fill();
+
+            const markerX = bx + Math.min(1, state.airProgress) * barW;
+            ctx.fillStyle = '#fbbf24';
+            ctx.beginPath();
+            ctx.arc(markerX, by + barH / 2, 9, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#241710';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        function gameLoop(timestamp) {
+            if (!state.lastTimestamp) state.lastTimestamp = timestamp;
+            const dt = Math.min(50, timestamp - state.lastTimestamp);
+            state.lastTimestamp = timestamp;
+
+            updatePhysics(dt);
+
+            const rect = canvas.parentElement.getBoundingClientRect();
+            const w = rect.width || 600;
+            const h = rect.height || 360;
+
+            ctx.clearRect(0, 0, w, h);
+
+            drawLeftHandBridge(w, h);
+
+            for (const p of state.pebbles) {
+                if (p.picked) continue;
+                drawPebble(p.x, p.y, p.rx, p.ry, p.angle, p.palette);
+            }
+
+            drawRightHand();
+
+            if (state.isAirborne) {
+                const arc = Math.sin(state.airProgress * Math.PI);
+                const airX = w * 0.5;
+                const airY = h * 0.56 - arc * (h * 0.42);
+                const scale = 1 + arc * 0.45;
+                drawPebble(airX, airY, 18 * scale, 13 * scale, state.airProgress * 5, pebblePalettes[4], true);
+            }
+
+            drawTimingBar(w, h);
+
+            for (const pt of state.particles) {
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, pt.life);
+                ctx.fillStyle = pt.color;
+                ctx.beginPath();
+                ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+
+            requestAnimationFrame(gameLoop);
+        }
+
+        window.onload = function () {
+            resizeCanvas();
+            resetFullGame();
+            requestAnimationFrame(gameLoop);
+        };
+    </script>
+</body>
+</html>
